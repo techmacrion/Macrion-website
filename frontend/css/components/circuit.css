@@ -1,0 +1,139 @@
+.circuit {
+  display: block;
+  /* height now controlled by macropad3d.css override */
+  min-height: 0;
+  padding: 0;
+  position: relative;
+}
+
+.stick {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--page-padding);
+}
+
+.stick .cap {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.cap small {
+  display: block;
+  color: var(--accent);
+  letter-spacing: 0.2em;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.cap h2 {
+  font-size: clamp(2rem, 5vw, 3.6rem);
+  letter-spacing: -0.03em;
+  margin-top: 8px;
+  color: #ffffff;
+}
+
+#ckt {
+  width: min(900px, 92vw);
+  max-height: 62vh;
+  overflow: visible;
+  filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.6));
+}
+
+#ckt .shell {
+  fill: #1a1d22;
+  stroke: rgba(255, 255, 255, 0.2);
+  will-change: transform;
+  transition: opacity 0.1s linear;
+}
+
+#ckt .shell.l {
+  transform: translateX(calc(var(--o, 0) * -320px));
+  opacity: calc(1 - var(--o, 0) * 0.85);
+}
+
+#ckt .shell.r {
+  transform: translateX(calc(var(--o, 0) * 320px));
+  opacity: calc(1 - var(--o, 0) * 0.85);
+}
+
+#ckt .pcb {
+  fill: #0b0d10;
+  stroke: rgba(255, 255, 255, 0.1);
+  opacity: var(--o, 0);
+  transition: opacity 0.1s linear;
+}
+
+#ckt .t {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--d, 0));
+}
+
+#ckt .pulse {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 0.06 0.94;
+  opacity: 0;
+  animation: flow 2.4s linear infinite;
+}
+
+#ckt.live .pulse {
+  opacity: 1;
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+
+#ckt .n {
+  fill: var(--bg);
+  stroke: var(--accent);
+  stroke-width: 2;
+  opacity: var(--c, 0);
+}
+
+#ckt .chip {
+  fill: #12151a;
+  stroke: var(--accent);
+  opacity: var(--c, 0);
+}
+
+#ckt text {
+  fill: var(--dim);
+  font: 600 11px var(--font-sans);
+  letter-spacing: 0.15em;
+  text-anchor: middle;
+  opacity: var(--c, 0);
+  paint-order: stroke;
+  stroke: #0b0d10;
+  stroke-width: 6px;
+}
+
+#ckt .core {
+  fill: var(--accent);
+  opacity: calc(var(--c, 0) * 0.9);
+}
+
+#ckt.live .core {
+  animation: beat 1.6s ease-in-out infinite;
+}
+
+@keyframes beat {
+  50% {
+    opacity: 0.4;
+  }
+}

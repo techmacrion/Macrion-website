@@ -1,0 +1,38 @@
+.cta {
+  align-items: center;
+  text-align: center;
+  padding: 120px var(--page-padding);
+}
+
+.cta-tag {
+  color: var(--accent);
+  letter-spacing: 0.25em;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  display: block;
+}
+
+.cta h2 {
+  font-size: clamp(2.5rem, 8vw, 6rem);
+  letter-spacing: -0.04em;
+  font-weight: 800;
+  line-height: 1.05;
+  color: #ffffff;
+  margin-bottom: 24px;
+}
+
+.cta p {
+  color: var(--dim);
+  font-size: 1.1rem;
+  max-width: 440px;
+  margin: 0 auto 36px auto;
+  line-height: 1.6;
+}
+
+.cta .btn {
+  margin-top: 0;
+  padding: 18px 48px;
+  font-size: 1.05rem;
+}

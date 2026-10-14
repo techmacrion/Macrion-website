@@ -1,0 +1,117 @@
+/* ===================================================================
+   MACRION MACROPAD 3D INTERACTIVE SHOWCASE (PURE MODEL VIEW)
+   =================================================================== */
+
+/* Container section with deep chromatic navy and black atmosphere */
+section.circuit {
+  height: auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: radial-gradient(ellipse at 50% 32%, rgba(14, 32, 70, 0.30) 0%, rgba(6, 14, 30, 0.65) 45%, rgba(3, 5, 12, 0.95) 75%, #020408 100%);
+  padding: 100px 0 80px;
+  overflow: hidden;
+}
+
+.circuit .stick {
+  position: relative;
+  height: auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--page-padding);
+  width: 100%;
+}
+
+.circuit .cap {
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.circuit .cap small {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #a4ccff;
+  letter-spacing: 0.28em;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 8px;
+  padding: 4px 14px;
+  border-radius: 99px;
+  background: rgba(30, 75, 160, 0.16);
+  border: 1px solid rgba(140, 190, 255, 0.35);
+  box-shadow: 0 0 20px rgba(30, 75, 160, 0.25);
+}
+
+.circuit .cap small::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #5ea8ff;
+  box-shadow: 0 0 10px #5ea8ff;
+  animation: pulseDot 2s ease-in-out infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.7); }
+}
+
+.circuit .cap h2 {
+  font-size: clamp(2rem, 4.5vw, 3.4rem);
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+
+/* Master container for 3D Viewport — Completely clean, no box, no borders */
+#macropad-scene {
+  width: 100%;
+  max-width: 1200px;
+  height: clamp(540px, 75vh, 780px);
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Interactive 3D Canvas */
+.macropad-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.macropad-canvas:active {
+  cursor: grabbing;
+}
+
+@media (max-width: 768px) {
+  section.circuit {
+    padding: 70px 0 50px;
+  }
+  #macropad-scene {
+    height: clamp(440px, 65vh, 600px);
+  }
+}

@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Macrion — Reinvent Your Workflow</title>
+  <meta name="description" content="Macrion: The high-precision macrokeypad engineered to reinvent your workflow and elevate tactile efficiency.">
+
+  <!-- Modular CSS Architecture -->
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components/macropad3d.css">
+
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* Custom font for header wordmark */
+    @font-face {
+      font-family: 'BasheqVintage';
+      src: url('basheq-vintage.otf') format('opentype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    /* Hero logo image — refined liquid chrome, reduced iridescence with chromatic navy aura */
+    .hero-logo {
+      width: min(780px, 90vw);
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      animation: logoFloat 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+      filter: saturate(0.22) contrast(1.18) brightness(1.04) drop-shadow(0 0 35px rgba(45, 105, 210, 0.32)) drop-shadow(0 0 80px rgba(8, 20, 50, 0.50));
+      user-select: none;
+      pointer-events: none;
+      transition: filter 0.4s ease;
+    }
+
+    @keyframes logoFloat {
+      from { opacity: 0; transform: translateY(80px) scale(0.92); }
+      to   { opacity: 1; transform: translateY(0)  scale(1); }
+    }
+
+    /* Override hero section */
+    .hero {
+      align-items: center;
+      text-align: center;
+      position: relative;
+      padding-top: var(--header-height);
+      gap: 0;
+    }
+
+    /* Tagline with monospace code style — liquid chrome & chromatic navy */
+    .hero-tagline {
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: clamp(1rem, 2.5vw, 1.5rem);
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      color: transparent;
+      background: linear-gradient(90deg, #6098ee 0%, #e2eefc 45%, #94b8e8 70%, #4d8ce8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      margin-top: 28px;
+      animation: rise 1.4s 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      position: relative;
+    }
+
+    .hero-tagline::after {
+      content: '_';
+      animation: blink 1s step-end infinite;
+      color: #5ea8ff;
+      -webkit-text-fill-color: #5ea8ff;
+    }
+
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    /* Header logo brand mark */
+    .header-brand {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .header-brand:hover {
+      transform: scale(1.06);
+    }
+
+    .header-logo-icon {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.45));
+      transition: filter 0.25s ease;
+    }
+
+    .header-brand:hover .header-logo-icon {
+      filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.85)) drop-shadow(0 0 24px rgba(77, 148, 255, 0.5));
+    }
+  </style>
+</head>
+<body>
+  <!-- WebGL Shader Background Canvas -->
+  <canvas id="gl"></canvas>
+
+  <!-- Reading Progress Bar -->
+  <div id="bar"></div>
+
+  <!-- Component: Header -->
+  <header>
+    <a href="#" class="header-brand" aria-label="Macrion Home">
+      <img src="macrion-logo-white.png" alt="Macrion Logo" class="header-logo-icon" width="38" height="38" />
+    </a>
+    <nav>
+      <a href="#design">Design</a>
+      <a href="#inside">Inside</a>
+      <a href="#specs">Specs</a>
+      <a href="#buy" class="nav-cta">Pre-order</a>
+    </nav>
+  </header>
+
+  <!-- Main Experience -->
+  <main>
+    <!-- Component: Hero Section — Iridescent Logo + Code Tagline -->
+    <section class="hero">
+      <img
+        class="hero-logo"
+        src="macrion-logo.png"
+        alt="Macrion — graffiti chrome logo"
+        width="780"
+        height="260"
+      />
+      <p class="hero-tagline">WORKFLOW.REINVENTED();</p>
+      <a class="btn open-preorder-btn" href="#buy" style="margin-top: 40px; animation-delay: 0.55s;">Pre-order — $349</a>
+    </section>
+
+    <!-- Component: Sound/Design Feature Panel -->
+    <section id="design">
+      <div class="panel rv">
+        <small>01 — EFFICIENCY</small>
+        <h2>Reinvent your daily execution.</h2>
+        <p>Engineered to accelerate your creative and technical workflow. A custom high-speed controller drives six ultra-responsive mechanical keys, a smooth tactile rotary dial, and real-time macro routing — delivering uncompromising tactile efficiency.</p>
+      </div>
+    </section>
+
+    <!-- Component: Clear Case Feature Panel -->
+    <section>
+      <div class="panel r rv">
+        <small>02 — CLEAR CASE</small>
+        <h2>A clear case. Nothing hidden.</h2>
+        <p>Crafted with a crystal-clear case that gives you an uninhibited peek at what you own. See every trace, socket, diode, and component working in harmony — bold, transparent, and never boring.</p>
+      </div>
+    </section>
+
+    <!-- Component: 03 — ARCHITECTURE: 3D Technical CAD Blueprint Explosion -->
+    <section class="circuit" id="inside">
+      <div class="stick">
+        <div class="cap">
+          <small>03 — MACROKEYPAD INTERNALS</small>
+          <h2>Engineered for pure efficiency.</h2>
+        </div>
+        <!-- 3D Technical CAD Wireframe Viewport -->
+        <div id="macropad-scene"></div>
+      </div>
+    </section>
+
+    <!-- Component: Technical Specifications -->
+    <section id="specs">
+      <div class="specs">
+        <div class="specs-item rv">
+          <b>1000Hz</b>
+          <span>Sub-millisecond polling</span>
+        </div>
+        <div class="specs-item rv">
+          <b>6+1</b>
+          <span>Tactile keys + rotary dial</span>
+        </div>
+        <div class="specs-item rv">
+          <b>RGB</b>
+          <span>Per-key addressable LEDs</span>
+        </div>
+        <div class="specs-item rv">
+          <b>1 ms</b>
+          <span>Zero-latency workflow</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Component: Call to Action -->
+    <section class="cta" id="buy">
+      <small class="cta-tag rv">Limited Allocation</small>
+      <h2 class="rv">Reinvent your workflow.</h2>
+      <p class="rv">Reserve your Macrion macrokeypad from the initial production batch. Engineered for unmatched efficiency, instantaneous macro execution, and tactile precision.</p>
+      <a class="btn rv open-preorder-btn" href="#buy">Pre-order — $349</a>
+    </section>
+  </main>
+
+  <!-- Component: Footer -->
+  <footer>
+    <div class="footer-content">
+      <div class="footer-newsletter">
+        <h4>Stay in the loop</h4>
+        <p>Engineering logs, firmware updates, and early-access drops.</p>
+        <form class="newsletter-form">
+          <input type="email" class="newsletter-input" placeholder="Enter your email" required />
+          <button type="submit" class="newsletter-btn">Subscribe</button>
+        </form>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Macrion. All rights reserved.</span>
+        <div class="footer-links">
+          <a href="#design">Engineering</a>
+          <a href="#specs">Specifications</a>
+          <a href="#buy">Order</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Component: Interactive Pre-order Checkout Modal -->
+  <div id="preorder-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-container">
+      <button class="modal-close-btn" aria-label="Close modal">&times;</button>
+      
+      <div class="modal-header">
+        <small>Allocation Reservation</small>
+        <h3 id="modal-title">Macrion Pre-order</h3>
+      </div>
+
+      <form id="preorder-form">
+        <div class="form-group">
+          <label for="order-name">Full Name</label>
+          <input type="text" id="order-name" class="form-control" placeholder="e.g. Arushi Sharma" required />
+        </div>
+        <div class="form-group">
+          <label for="order-email">Email Address</label>
+          <input type="email" id="order-email" class="form-control" placeholder="name@domain.com" required />
+        </div>
+        <div class="form-group">
+          <label for="order-address">Shipping Destination</label>
+          <input type="text" id="order-address" class="form-control" placeholder="e.g. New Delhi, India" />
+        </div>
+
+        <div class="order-summary">
+          <div class="summary-row">
+            <span>Macrion Macrokeypad</span>
+            <span>$349.00</span>
+          </div>
+          <div class="summary-row">
+            <span>Global Insured Courier</span>
+            <span style="color: var(--accent)">Complimentary</span>
+          </div>
+          <div class="summary-row total">
+            <span>Total</span>
+            <span class="price">$349.00</span>
+          </div>
+        </div>
+
+        <button type="submit" class="modal-submit-btn">Confirm Pre-order ($349)</button>
+      </form>
+
+      <div class="order-success-view">
+        <div class="order-success-icon">✓</div>
+        <h3>Allocation Confirmed</h3>
+        <p style="color: var(--dim); margin-top: 8px;">Your reservation code:</p>
+        <div class="order-success-ref">MCR-000000</div>
+        <p style="color: var(--dim); font-size: 0.9rem; line-height: 1.5; margin-top: 12px;">You are in the first production batch. Confirmation email incoming.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js 3D Engine -->
+  <script src="js/vendor/three.min.js"></script>
+
+  <!-- Frontend Scripts -->
+  <script type="module" src="js/main.js"></script>
+  <script src="js/components/macropad3d.js?v=12.0"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  overflow-x: hidden;
+  background-color: var(--bg);
+  background-image: 
+    radial-gradient(circle at 50% 0%, rgba(12, 28, 65, 0.22) 0%, rgba(5, 12, 25, 0.45) 45%, rgba(3, 5, 8, 0.96) 75%, #030508 100%),
+    radial-gradient(ellipse at 85% 60%, rgba(8, 20, 48, 0.14) 0%, transparent 60%);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Background WebGL Canvas */
+#gl {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: var(--z-canvas);
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+/* Scroll Reading Progress Bar */
+#bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(90deg, #3b82f6 0%, #a0c8ff 70%, #ffffff 100%);
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.7);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  z-index: var(--z-bar);
+  transition: transform 0.05s linear;
+}
+
+/* Base Sections */
+main {
+  position: relative;
+  z-index: var(--z-content);
+}
+
+section {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 var(--page-padding);
+}
+
+/* Scroll Reveal Elements */
+.rv {
+  opacity: 0;
+  transform: translateY(60px);
+  transition: opacity 1s cubic-bezier(0.2, 0.8, 0.2, 1), transform 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: opacity, transform;
+}
+
+.rv.in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .rv {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -1,0 +1,74 @@
+.hero {
+  align-items: center;
+  text-align: center;
+  position: relative;
+  padding-top: var(--header-height);
+}
+
+.hero h1 {
+  font-size: clamp(4rem, 19vw, 17rem);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  font-weight: 800;
+  background: linear-gradient(180deg, #ffffff 20%, rgba(255, 255, 255, 0.14));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rise 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  will-change: transform, opacity;
+  user-select: none;
+}
+
+.hero p {
+  color: var(--dim);
+  margin-top: 24px;
+  max-width: 34ch;
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  line-height: 1.5;
+  animation: rise 1.4s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  margin-top: 32px;
+  padding: 14px 34px;
+  border-radius: 99px;
+  border: 1px solid rgba(160, 205, 255, 0.32);
+  background: rgba(18, 42, 92, 0.28);
+  color: var(--chrome-bright);
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: rise 1.4s 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  box-shadow: 0 4px 25px rgba(0, 0, 0, 0.5), 0 0 20px rgba(30, 75, 160, 0.28);
+}
+
+.btn:hover {
+  background: linear-gradient(135deg, #70abff 0%, #3a82f6 100%);
+  color: #030508;
+  border-color: #a4ccff;
+  transform: scale(1.05);
+  box-shadow: 0 0 35px var(--accent-glow), 0 0 60px rgba(77, 148, 255, 0.45);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(60px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

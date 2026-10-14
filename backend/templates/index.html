@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block content %}
+  {% include "components/header.html" %}
+
+  <main>
+    {% include "components/hero.html" %}
+    {% include "components/sound.html" %}
+    {% include "components/build.html" %}
+    {% include "components/circuit.html" %}
+    {% include "components/finishes.html" %}
+    {% include "components/specs.html" %}
+    {% include "components/cta.html" %}
+  </main>
+
+  {% include "components/footer.html" %}
+  {% include "components/preorder_modal.html" %}
+{% endblock %}

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Macrion One</title>
+<style>
+:root{--bg:#07080a;--fg:#e9ecef;--dim:#8b929a;--accent:#7cf0d4}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{overflow-x:hidden;background:var(--bg);color:var(--fg);font-family:Inter,system-ui,sans-serif}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+main,header{position:relative;z-index:1}
+header{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:18px 5vw;backdrop-filter:blur(14px);background:#07080a55;z-index:5}
+header b{letter-spacing:.3em;font-size:.8rem}
+header a{color:var(--fg);text-decoration:none;font-size:.85rem;margin-left:24px;opacity:.7}
+header a:hover{opacity:1}
+section{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:0 5vw}
+.hero{align-items:center;text-align:center}
+.hero h1{font-size:clamp(4rem,19vw,17rem);line-height:.9;letter-spacing:-.04em;font-weight:800;
+  background:linear-gradient(180deg,#fff 20%,#ffffff22);-webkit-background-clip:text;color:transparent;
+  animation:rise 1.4s cubic-bezier(.2,.8,.2,1) backwards;will-change:translate,opacity}
+.hero p{color:var(--dim);margin-top:24px;max-width:34ch;animation:rise 1.4s .25s cubic-bezier(.2,.8,.2,1) both}
+.btn{display:inline-block;margin-top:32px;padding:14px 32px;border-radius:99px;border:1px solid #fff4;color:var(--fg);text-decoration:none;
+  backdrop-filter:blur(10px);transition:.3s;animation:rise 1.4s .45s cubic-bezier(.2,.8,.2,1) both}
+.btn:hover{background:var(--accent);color:#000;border-color:var(--accent);transform:scale(1.05)}
+@keyframes rise{from{opacity:0;transform:translateY(60px)}}
+.panel{max-width:560px;padding:40px;border-radius:28px;background:#0b0d1099;border:1px solid #ffffff14;backdrop-filter:blur(18px)}
+.panel.r{margin-left:auto}
+.panel small{color:var(--accent);letter-spacing:.2em;font-size:.7rem}
+.panel h2{font-size:clamp(2rem,5vw,3.6rem);letter-spacing:-.03em;margin:12px 0}
+.panel p{color:var(--dim);line-height:1.6}
+.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;max-width:900px;margin:0 auto}
+.specs div{padding:28px;border-radius:20px;background:#0b0d1099;border:1px solid #ffffff14;backdrop-filter:blur(18px)}
+.specs b{display:block;font-size:2.6rem;letter-spacing:-.03em}
+.specs span{color:var(--dim);font-size:.85rem}
+.car{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:20px 5vw;margin:0 -5vw;scrollbar-width:none;cursor:grab;outline:0}
+.car::-webkit-scrollbar{display:none}
+.car.drag{cursor:grabbing;scroll-snap-type:none}
+.card{flex:0 0 min(340px,78vw);height:440px;scroll-snap-align:center;border-radius:32px;padding:28px;display:flex;flex-direction:column;justify-content:flex-end;user-select:none;
+  background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--a) 55%,transparent),transparent 60%),#ffffff0d;
+  border:1px solid #ffffff22;backdrop-filter:blur(22px) saturate(1.6);box-shadow:inset 0 1px 0 #fff3,0 30px 60px #0008;transition:transform .4s}
+.card:hover{transform:translateY(-10px)}
+.card small{color:var(--dim);letter-spacing:.2em;font-size:.7rem}
+.card h3{font-size:2rem;letter-spacing:-.02em}
+.cta{align-items:center;text-align:center}
+.cta h2{font-size:clamp(2.5rem,8vw,6rem);letter-spacing:-.04em}
+.rv{opacity:0;transform:translateY(60px);transition:1s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+footer{position:relative;z-index:1;text-align:center;padding:30px;color:var(--dim);font-size:.75rem}
+#bar{position:fixed;top:0;left:0;height:2px;width:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);z-index:9}
+.circuit{display:block;height:320vh;min-height:0;padding:0}
+.stick{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 5vw}
+.stick .cap{text-align:center;margin-bottom:12px}
+.cap small{color:var(--accent);letter-spacing:.2em;font-size:.7rem}
+.cap h2{font-size:clamp(2rem,5vw,3.6rem);letter-spacing:-.03em;margin-top:8px}
+#ckt{width:min(900px,92vw);max-height:62vh;overflow:visible}
+#ckt .shell{fill:#1a1d22;stroke:#ffffff33;will-change:transform}
+#ckt .shell.l{transform:translateX(calc(var(--o,0)*-320px));opacity:calc(1 - var(--o,0)*.85)}
+#ckt .shell.r{transform:translateX(calc(var(--o,0)*320px));opacity:calc(1 - var(--o,0)*.85)}
+#ckt .pcb{fill:#0b0d10;stroke:#ffffff1a;opacity:var(--o,0)}
+#ckt .t{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--d,0))}
+#ckt .pulse{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-dasharray:.06 .94;opacity:0;animation:flow 2.4s linear infinite}
+#ckt.live .pulse{opacity:1}
+@keyframes flow{to{stroke-dashoffset:-1}}
+#ckt .n{fill:var(--bg);stroke:var(--accent);stroke-width:2;opacity:var(--c,0)}
+#ckt .chip{fill:#12151a;stroke:var(--accent);opacity:var(--c,0)}
+#ckt text{fill:var(--dim);font:600 11px Inter,system-ui,sans-serif;letter-spacing:.15em;text-anchor:middle;opacity:var(--c,0);paint-order:stroke;stroke:#0b0d10;stroke-width:6px}
+#ckt .core{fill:var(--accent);opacity:calc(var(--c,0)*.9)}
+#ckt.live .core{animation:beat 1.6s ease-in-out infinite}
+@keyframes beat{50%{opacity:.4}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas><div id="bar"></div>
+<header><b>MACRION</b><nav><a href="#design">Design</a><a href="#specs">Specs</a><a href="#buy">Order</a></nav></header>
+<main>
+  <section class="hero">
+    <h1>MACRION</h1>
+    <p>One product. Forged in silence. Wireless over-ear headphones.</p>
+    <a class="btn" href="#buy">Pre-order — $349</a>
+  </section>
+  <section id="design">
+    <div class="panel rv"><small>01 — SOUND</small><h2>Silence, sculpted.</h2><p>Adaptive noise cancellation reads the room 48,000 times a second, leaving only what you chose to hear.</p></div>
+  </section>
+  <section>
+    <div class="panel r rv"><small>02 — BUILD</small><h2>Machined, not molded.</h2><p>Aluminium yokes, memory-foam cushions and a 254 g body that disappears after five minutes.</p></div>
+  </section>
+  <section class="circuit" id="inside">
+    <div class="stick">
+      <div class="cap"><small>03 — INSIDE</small><h2>Open it up.</h2></div>
+      <svg id="ckt" viewBox="100 60 600 380" role="img" aria-label="Macrion ear cup opening to reveal its circuit board">
+        <rect class="pcb" x="120" y="80" width="560" height="340" rx="28"/>
+        <g pathLength="1">
+          <path class="t" pathLength="1" d="M400 220V160H470L500 130H570"/>
+          <path class="t" pathLength="1" d="M430 250H520L550 280H640"/>
+          <path class="t" pathLength="1" d="M400 280V340H330L300 370H220"/>
+          <path class="t" pathLength="1" d="M370 250H300L270 220H170"/>
+          <path class="t" pathLength="1" d="M430 235H480V200H640"/>
+          <path class="t" pathLength="1" d="M370 265H330V310H170"/>
+        </g>
+        <circle class="n" cx="570" cy="130" r="6"/><circle class="n" cx="640" cy="280" r="6"/><circle class="n" cx="220" cy="370" r="6"/>
+        <circle class="n" cx="170" cy="220" r="6"/><circle class="n" cx="640" cy="200" r="6"/><circle class="n" cx="170" cy="310" r="6"/>
+        <rect class="chip" x="368" y="218" width="64" height="64" rx="8"/><rect class="core" x="388" y="238" width="24" height="24" rx="4"/>
+        <text x="400" y="208">ANC DSP</text><text x="570" y="116">LDAC</text><text x="640" y="308">DRIVER</text>
+        <text x="220" y="394">BATTERY</text><text x="170" y="206">MIC</text><text x="170" y="334">TOUCH</text>
+        <path class="shell l" d="M400 80A170 170 0 0 0 400 420Z" transform-origin="400 250"/>
+        <path class="shell r" d="M400 80A170 170 0 0 1 400 420Z" transform-origin="400 250"/>
+      </svg>
+    </div>
+  </section>
+  <section id="finishes">
+    <div class="car rv" tabindex="0" aria-label="Finishes carousel">
+      <div class="card" style="--a:#7cf0d4"><small>Finish 01</small><h3>Mint Steel</h3></div>
+      <div class="card" style="--a:#ff8a65"><small>Finish 02</small><h3>Ember</h3></div>
+      <div class="card" style="--a:#9aa7ff"><small>Finish 03</small><h3>Midnight</h3></div>
+      <div class="card" style="--a:#f5f5f5"><small>Finish 04</small><h3>Titanium</h3></div>
+      <div class="card" style="--a:#e6c36a"><small>Finish 05</small><h3>Brass</h3></div>
+    </div>
+  </section>
+  <section id="specs">
+    <div class="specs">
+      <div class="rv"><b>60h</b><span>Battery life</span></div>
+      <div class="rv"><b>-48dB</b><span>Noise cancelling</span></div>
+      <div class="rv"><b>254g</b><span>Weight</span></div>
+      <div class="rv"><b>Hi-Res</b><span>LDAC / 40mm driver</span></div>
+    </div>
+  </section>
+  <section class="cta" id="buy">
+    <h2 class="rv">Hear nothing else.</h2>
+    <a class="btn" href="#">Pre-order — $349</a>
+  </section>
+</main>
+<footer>© 2026 Macrion. Placeholder copy — edit freely.</footer>
+
+<script>
+// WebGL shader: domain-warped metal folds, driven by pointer + scroll
+const c = document.getElementById('gl'), gl = c.getContext('webgl');
+const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}';
+const fs = `precision highp float;
+uniform vec2 r,m;uniform float t,s;
+void main(){
+  vec2 uv=(gl_FragCoord.xy-.5*r)/r.y;
+  vec2 q=uv*2.+vec2(0.,s*2.);
+  for(float i=1.;i<5.;i++){
+    q+=vec2(sin(q.y*i*1.3+t*.3+m.x*2.),cos(q.x*i*1.1-t*.25+m.y*2.))/i*.9;
+  }
+  float h=sin(q.x*1.5)*cos(q.y*1.5);
+  vec3 n=normalize(vec3(dFdx(h)*r.y*.08,dFdy(h)*r.y*.08,1.));
+  vec3 L=normalize(vec3(m*1.5,.8));
+  float d=max(dot(n,L),0.), sp=pow(max(dot(reflect(-L,n),vec3(0,0,1)),0.),24.);
+  vec3 col=vec3(.03,.035,.045)+vec3(.45,.5,.55)*d+vec3(.49,.94,.83)*sp*1.2;
+  col*=.55*(1.-.7*dot(uv,uv));
+  gl_FragColor=vec4(col,1.);
+}`;
+gl.getExtension('OES_standard_derivatives');
+const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src.replace('precision', '#extension GL_OES_standard_derivatives:enable\nprecision')); gl.compileShader(o); return o; };
+const pr = gl.createProgram();
+gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs));
+gl.linkProgram(pr); gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+const U = n => gl.getUniformLocation(pr, n);
+let mx = 0, my = 0, tx = 0, ty = 0, sc = 0;
+addEventListener('pointermove', e => { tx = e.clientX / innerWidth - .5; ty = .5 - e.clientY / innerHeight; });
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+(function frame(now) {
+  const d = Math.min(devicePixelRatio, 1.5);
+  if (c.width !== innerWidth * d) { c.width = innerWidth * d; c.height = innerHeight * d; gl.viewport(0, 0, c.width, c.height); }
+  mx += (tx - mx) * .05; my += (ty - my) * .05;
+  sc += (scrollY / innerHeight - sc) * .08;   // eased scroll
+  gl.uniform2f(U('r'), c.width, c.height); gl.uniform2f(U('m'), mx, my);
+  gl.uniform1f(U('t'), still ? 0 : now / 1000); gl.uniform1f(U('s'), sc);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  requestAnimationFrame(frame);
+})(0);
+// carousel: drag + arrow keys (snap handles the rest)
+const car = document.querySelector('.car'); let down = 0, x0 = 0, s0 = 0;
+car.onpointerdown = e => { down = 1; x0 = e.clientX; s0 = car.scrollLeft; car.classList.add('drag'); };
+addEventListener('pointermove', e => down && (car.scrollLeft = s0 - (e.clientX - x0)));
+addEventListener('pointerup', () => { down = 0; car.classList.remove('drag'); });
+car.onkeydown = e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; k && car.scrollBy({ left: k * 360, behavior: 'smooth' }); };
+// open-circuit: scroll progress -> --o (shell opens), --d (traces draw), --c (chips light), pulses when done
+const ckt = document.getElementById('ckt'), sec = document.getElementById('inside'), bar = document.getElementById('bar');
+const cl = v => Math.max(0, Math.min(1, v));
+ckt.querySelectorAll('.t').forEach(t => { const p = t.cloneNode(); p.setAttribute('class', 'pulse'); t.after(p); });
+const ease = v => v * v * (3 - 2 * v);   // smoothstep
+let sp = -1, sy = 0;
+(function loop() {
+  const r = sec.getBoundingClientRect(), tp = still ? 1 : cl(-r.top / (r.height - innerHeight));
+  sp = sp < 0 || still ? tp : sp + (tp - sp) * .08;   // lerp: smooths wheel steps
+  sy += (scrollY - sy) * .1;
+  ckt.style.setProperty('--o', ease(cl(sp / .3))); ckt.style.setProperty('--d', ease(cl((sp - .25) / .45))); ckt.style.setProperty('--c', ease(cl((sp - .65) / .2)));
+  ckt.classList.toggle('live', sp > .85);
+  bar.style.transform = `scaleX(${sy / (document.documentElement.scrollHeight - innerHeight)})`;
+  if (!still) { const h = document.querySelector('.hero h1'); h.style.translate = `0 ${sy * .25}px`; h.style.opacity = cl(1 - sy / (innerHeight * .8)); }
+  requestAnimationFrame(loop);
+})();
+// scroll reveals
+const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), { threshold: .3 });
+document.querySelectorAll('.rv').forEach((el, i) => { el.style.transitionDelay = (i % 4) * 80 + 'ms'; io.observe(el); });
+</script>
+</body>
+</html>
