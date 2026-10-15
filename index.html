@@ -25,14 +25,14 @@
       font-display: swap;
     }
 
-    /* Hero logo image — original non-chromatic liquid chrome with complementary ambient shadow */
+    /* Hero logo image — solid white top fading to translucent white bottom, pure monochrome depth */
     .hero-logo {
       width: min(780px, 90vw);
       height: auto;
       display: block;
       margin: 0 auto;
       animation: logoFloat 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-      filter: drop-shadow(0 0 50px rgba(77, 148, 255, 0.40)) drop-shadow(0 0 100px rgba(20, 50, 115, 0.50));
+      filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 50px rgba(255, 255, 255, 0.08));
       user-select: none;
       pointer-events: none;
       transition: filter 0.4s ease;
@@ -52,14 +52,14 @@
       gap: 0;
     }
 
-    /* Tagline with monospace code style — liquid chrome & chromatic navy */
+    /* Tagline with monospace code style — clean monochrome white to dim */
     .hero-tagline {
       font-family: 'JetBrains Mono', 'Courier New', monospace;
       font-size: clamp(1rem, 2.5vw, 1.5rem);
       letter-spacing: 0.08em;
       font-weight: 700;
       color: transparent;
-      background: linear-gradient(90deg, #6098ee 0%, #e2eefc 45%, #94b8e8 70%, #4d8ce8 100%);
+      background: linear-gradient(180deg, #ffffff 10%, #8ba2be 100%);
       -webkit-background-clip: text;
       background-clip: text;
       margin-top: 28px;
@@ -70,8 +70,8 @@
     .hero-tagline::after {
       content: '_';
       animation: blink 1s step-end infinite;
-      color: #5ea8ff;
-      -webkit-text-fill-color: #5ea8ff;
+      color: #ffffff;
+      -webkit-text-fill-color: #ffffff;
     }
 
     @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
