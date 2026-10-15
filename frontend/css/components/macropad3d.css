@@ -4,26 +4,25 @@
 
 /* Container section with deep chromatic navy and black atmosphere */
 section.circuit {
-  height: auto;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+  height: 180vh;
+  min-height: 180vh;
+  display: block;
   position: relative;
-  background: radial-gradient(ellipse at 50% 32%, rgba(25, 65, 140, 0.55) 0%, rgba(10, 26, 62, 0.85) 45%, rgba(4, 9, 20, 0.98) 75%, #020408 100%);
-  padding: 100px 0 80px;
-  overflow: hidden;
+  background: transparent;
+  padding: 0;
 }
 
 .circuit .stick {
-  position: relative;
-  height: auto;
-  min-height: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 0 var(--page-padding);
   width: 100%;
+  overflow: hidden;
 }
 
 .circuit .cap {

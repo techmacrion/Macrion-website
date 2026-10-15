@@ -230,7 +230,7 @@ function initMacropadStudio() {
   const floorMat = new THREE.ShadowMaterial({ opacity: 0.42 });
   const floorMesh = new THREE.Mesh(floorGeom, floorMat);
   floorMesh.receiveShadow = true;
-  scene.add(floorMesh);
+  // scene.add(floorMesh);
 
   // High-Density Multi-Stop Ground Ambient Contact Shadow
   const shadowCanvas = document.createElement('canvas');
@@ -258,7 +258,7 @@ function initMacropadStudio() {
       depthWrite: false
     })
   );
-  scene.add(contactShadowMesh);
+  // scene.add(contactShadowMesh);
 
   // -------------------------------------------------------------------------
   // 4. TRANSPARENT GLASSMORPHIC & DIFFERENTIATED PBR MATERIALS
@@ -1403,9 +1403,28 @@ function initMacropadStudio() {
   // -------------------------------------------------------------------------
   const smoothstep = t => t * t * (3 - 2 * t);
 
-  // Starts ASSEMBLED (0.0). Clicking expands to 1.0; clicking again assembles back to 0.0.
+  // Scroll-driven disassembly state: 0.0 (fully assembled) to 1.0 (fully expanded).
   let currentExpansion = 0.0;
   let targetExpansion  = 0.0;
+
+  // Track the enclosing #inside section for scroll progress calculation
+  const insideSection = document.getElementById('inside') || container.closest('section');
+
+  function updateExpansionFromScroll() {
+    if (!insideSection) return;
+    const rect = insideSection.getBoundingClientRect();
+    const totalScrollDist = rect.height - window.innerHeight;
+    if (totalScrollDist > 0) {
+      // Scale so expansion opens smoothly from 0% to 75% of section scroll travel.
+      // The remaining 25% keeps it fully open and naturally scrolls past into #specs!
+      const rawProgress = (-rect.top) / (totalScrollDist * 0.75);
+      targetExpansion = Math.max(0, Math.min(1, rawProgress));
+    }
+  }
+
+  window.addEventListener('scroll', updateExpansionFromScroll, { passive: true });
+  window.addEventListener('resize', updateExpansionFromScroll, { passive: true });
+  updateExpansionFromScroll();
 
   function applyExpansion(p) {
     const t = smoothstep(p);
@@ -1440,8 +1459,8 @@ function initMacropadStudio() {
 
     knobShadowMesh.material.opacity = Math.max(0, 0.75 * (1.0 - t * 2.0));
 
-    contactShadowMesh.scale.setScalar(1.0 + t * 0.38);
-    contactShadowMesh.material.opacity = 0.92 - t * 0.38;
+    // contactShadowMesh.scale.setScalar(1.0 + t * 0.38);
+    // contactShadowMesh.material.opacity = 0.92 - t * 0.38;
   }
 
   // Apply initial assembled state
@@ -1492,16 +1511,18 @@ function initMacropadStudio() {
     const dist = Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY);
     const elapsed = performance.now() - pointerDownTime;
 
-    // Detect click: If moved less than 8px within 450ms, it is a click!
-    if (dist < 8 && elapsed < 450) {
-      targetExpansion = targetExpansion > 0.5 ? 0.0 : 1.0;
-    }
+    // Click toggle removed: expansion is now driven smoothly by scroll progress.
+    // Dragging to rotate and orbit is preserved.
   });
 
+  // Allow standard page scrolling across canvas without getting stuck.
+  // Zooming can still be adjusted when Ctrl key is held, or pinch-to-zoom.
   canvas.addEventListener('wheel', e => {
-    e.preventDefault();
-    targetZoomDist += e.deltaY * 0.16;
-    targetZoomDist = Math.max(160, Math.min(420, targetZoomDist));
+    if (e.ctrlKey) {
+      e.preventDefault();
+      targetZoomDist += e.deltaY * 0.16;
+      targetZoomDist = Math.max(160, Math.min(420, targetZoomDist));
+    }
   }, { passive: false });
 
   // -------------------------------------------------------------------------
