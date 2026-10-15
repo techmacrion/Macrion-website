@@ -26,11 +26,11 @@ void main(){
   vec3 n=normalize(vec3(dFdx(h)*r.y*.08,dFdy(h)*r.y*.08,1.));
   vec3 L=normalize(vec3(m*1.5,.8));
   float d=max(dot(n,L),0.), sp=pow(max(dot(reflect(-L,n),vec3(0,0,1)),0.),24.);
-  vec3 baseNavy = vec3(0.005, 0.010, 0.024);
-  vec3 chromeDiffuse = (vec3(0.10, 0.17, 0.30) * d + vec3(0.22, 0.28, 0.40) * pow(d, 2.4)) * 0.6;
-  vec3 chromeSpecular = vec3(0.70, 0.82, 0.95) * sp * 0.85 + vec3(0.15, 0.38, 0.78) * pow(sp, 0.6) * 0.45;
+  vec3 baseNavy = vec3(0.018, 0.035, 0.085);
+  vec3 chromeDiffuse = vec3(0.18, 0.30, 0.52) * d + vec3(0.38, 0.48, 0.66) * pow(d, 2.2);
+  vec3 chromeSpecular = vec3(0.88, 0.95, 1.0) * sp * 1.5 + vec3(0.24, 0.54, 1.0) * pow(sp, 0.5) * 0.90;
   vec3 col = baseNavy + chromeDiffuse + chromeSpecular;
-  col *= 0.34 * (1.0 - 0.78 * dot(uv, uv));
+  col *= 0.58 * (1.0 - 0.64 * dot(uv, uv));
   gl_FragColor=vec4(col,1.);
 }`;
 

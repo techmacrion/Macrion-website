@@ -9,7 +9,7 @@ section.circuit {
   display: flex;
   flex-direction: column;
   position: relative;
-  background: radial-gradient(ellipse at 50% 32%, rgba(14, 32, 70, 0.30) 0%, rgba(6, 14, 30, 0.65) 45%, rgba(3, 5, 12, 0.95) 75%, #020408 100%);
+  background: radial-gradient(ellipse at 50% 32%, rgba(25, 65, 140, 0.55) 0%, rgba(10, 26, 62, 0.85) 45%, rgba(4, 9, 20, 0.98) 75%, #020408 100%);
   padding: 100px 0 80px;
   overflow: hidden;
 }

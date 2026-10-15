@@ -12,8 +12,8 @@ body {
   overflow-x: hidden;
   background-color: var(--bg);
   background-image: 
-    radial-gradient(circle at 50% 0%, rgba(12, 28, 65, 0.22) 0%, rgba(5, 12, 25, 0.45) 45%, rgba(3, 5, 8, 0.96) 75%, #030508 100%),
-    radial-gradient(ellipse at 85% 60%, rgba(8, 20, 48, 0.14) 0%, transparent 60%);
+    radial-gradient(circle at 50% 0%, rgba(25, 65, 145, 0.42) 0%, rgba(10, 26, 60, 0.65) 45%, rgba(3, 6, 14, 0.94) 75%, #030508 100%),
+    radial-gradient(ellipse at 85% 60%, rgba(20, 50, 110, 0.30) 0%, transparent 60%);
   color: var(--fg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -28,7 +28,7 @@ body {
   height: 100%;
   z-index: var(--z-canvas);
   pointer-events: none;
-  opacity: 0.85;
+  opacity: 1;
 }
 
 /* Scroll Reading Progress Bar */
