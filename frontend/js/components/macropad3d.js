@@ -164,6 +164,7 @@ function initMacropadStudio() {
     canvas,
     antialias: true,
     alpha: true,
+    preserveDrawingBuffer: true,
     powerPreference: 'high-performance'
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -463,12 +464,12 @@ function initMacropadStudio() {
     pcbShape.holes.push(hole);
   });
 
-  // Top-Right Slim Window Cutout for 128 × 32 OLED Module (25 × 7 mm, 4:1 Ratio)
+  // Center Slim Window Cutout for 128 × 32 OLED Module (22 × 6.6 mm)
   const windowHole = new THREE.Path();
-  windowHole.moveTo(3.5, -20.5);
-  windowHole.lineTo(28.5, -20.5);
-  windowHole.lineTo(28.5, -13.5);
-  windowHole.lineTo(3.5, -13.5);
+  windowHole.moveTo(-8.5, -22.8);
+  windowHole.lineTo(13.5, -22.8);
+  windowHole.lineTo(13.5, -16.2);
+  windowHole.lineTo(-8.5, -16.2);
   windowHole.closePath();
   pcbShape.holes.push(windowHole);
 
@@ -559,47 +560,165 @@ function initMacropadStudio() {
   drawStar(sCtx, 1420, 240, 5, 22, 10);
   drawStar(sCtx, 1500, 180, 5, 18, 8);
 
-  // Left Edge: Vertical Bold "MACRION" Graffiti Wordmark
-  sCtx.save();
-  sCtx.translate(180, 1160);
-  sCtx.rotate(-Math.PI / 2);
-  sCtx.font = '900 118px "JetBrains Mono", sans-serif';
-  sCtx.fillStyle = '#10141a';
-  sCtx.letterSpacing = '10px';
-  sCtx.fillText('MACRION', 0, 0);
-  sCtx.restore();
+  // Vector renderer for the signature graffiti Macrion logo (Stylized M, a, c, R, ringed i with crossbars, drip o, n)
+  function drawMacrionGraffitiWordmark(ctx, cx, cy, w, h, angle = 0) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (angle) ctx.rotate(angle);
+    ctx.fillStyle = '#0a0d14';
+    ctx.strokeStyle = '#0a0d14';
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
 
-  // 3D Keycap Isometric Cube Icon
-  sCtx.save();
-  sCtx.translate(130, 1260);
-  sCtx.strokeStyle = '#10141a';
-  sCtx.lineWidth = 8;
-  sCtx.strokeRect(0, 0, 96, 96);
-  sCtx.beginPath();
-  sCtx.moveTo(0, 0); sCtx.lineTo(36, -28); sCtx.lineTo(132, -28); sCtx.lineTo(96, 0);
-  sCtx.moveTo(132, -28); sCtx.lineTo(132, 68); sCtx.lineTo(96, 96);
-  sCtx.stroke();
-  sCtx.restore();
+    const sx = w / 500;
+    const sy = h / 200;
+    ctx.scale(sx, sy);
+    ctx.translate(-250, -100);
 
-  // Batch serial number
-  sCtx.save();
-  sCtx.translate(220, 1480);
-  sCtx.rotate(-Math.PI / 2);
-  sCtx.font = '600 34px "JetBrains Mono", monospace';
-  sCtx.fillStyle = '#323b46';
-  sCtx.fillText('8084288', 0, 0);
-  sCtx.restore();
+    // M (Bold flared graffiti legs)
+    ctx.beginPath();
+    ctx.lineWidth = 18;
+    ctx.moveTo(35, 175);
+    ctx.bezierCurveTo(40, 105, 45, 50, 60, 25);
+    ctx.bezierCurveTo(70, 15, 85, 40, 95, 95);
+    ctx.bezierCurveTo(105, 140, 110, 150, 120, 95);
+    ctx.bezierCurveTo(130, 45, 145, 25, 160, 40);
+    ctx.bezierCurveTo(175, 60, 180, 115, 175, 175);
+    ctx.stroke();
 
-  // Immersion Gold (ENIG) Solder Pads framing Top-Right 128×32 Window
-  sCtx.fillStyle = '#f0bc4a';
-  for (let p = 0; p < 8; p++) {
-    const py = 360 + p * 38;
-    sCtx.fillRect(980, py, 48, 16);
-    sCtx.fillRect(1680, py, 48, 16);
+    // a (Filled loop with right stem)
+    ctx.beginPath();
+    ctx.lineWidth = 15;
+    ctx.arc(215, 130, 28, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.lineWidth = 14;
+    ctx.moveTo(243, 102);
+    ctx.lineTo(243, 158);
+    ctx.stroke();
+
+    // c (Thick open crescent)
+    ctx.beginPath();
+    ctx.lineWidth = 16;
+    ctx.arc(285, 130, 26, Math.PI * 0.32, Math.PI * 1.78);
+    ctx.stroke();
+
+    // R (Upper bowl and flared lower kick)
+    ctx.beginPath();
+    ctx.lineWidth = 16;
+    ctx.moveTo(320, 165);
+    ctx.lineTo(320, 72);
+    ctx.bezierCurveTo(348, 68, 365, 82, 365, 108);
+    ctx.bezierCurveTo(365, 128, 345, 136, 320, 136);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.lineWidth = 16;
+    ctx.moveTo(342, 135);
+    ctx.lineTo(368, 172);
+    ctx.stroke();
+
+    // i (Signature astrological / planetary cross symbol: Circle head with crossbars)
+    ctx.beginPath();
+    ctx.lineWidth = 15;
+    // Top Circle Head
+    ctx.arc(400, 68, 26, 0, Math.PI * 2);
+    ctx.stroke();
+    // Inner drip into circle head
+    ctx.beginPath();
+    ctx.lineWidth = 8;
+    ctx.moveTo(400, 48);
+    ctx.lineTo(400, 78);
+    ctx.stroke();
+    // Vertical Stem
+    ctx.beginPath();
+    ctx.lineWidth = 16;
+    ctx.moveTo(400, 94);
+    ctx.lineTo(400, 175);
+    ctx.stroke();
+    // Dual Horizontal Crossbars
+    ctx.beginPath();
+    ctx.lineWidth = 14;
+    ctx.moveTo(372, 118);
+    ctx.lineTo(428, 118);
+    ctx.moveTo(375, 145);
+    ctx.lineTo(425, 145);
+    ctx.stroke();
+
+    // o with vertical bottom drip
+    ctx.beginPath();
+    ctx.lineWidth = 15;
+    ctx.arc(448, 130, 22, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.lineWidth = 12;
+    ctx.moveTo(452, 150);
+    ctx.lineTo(452, 188); // Drip tail
+    ctx.stroke();
+
+    // n (Arch with terminal flick)
+    ctx.beginPath();
+    ctx.lineWidth = 15;
+    ctx.moveTo(480, 165);
+    ctx.lineTo(480, 108);
+    ctx.bezierCurveTo(490, 92, 510, 92, 516, 112);
+    ctx.lineTo(516, 168);
+    ctx.stroke();
+
+    ctx.restore();
   }
-  for (let p = 0; p < 12; p++) {
-    const px = 1040 + p * 52;
-    sCtx.fillRect(px, 720, 16, 44);
+
+  // 1. Primary Left Edge: Draw stylized official logo vertically (replacing plain text and cube)
+  drawMacrionGraffitiWordmark(sCtx, 240, 1340, 620, 260, -Math.PI / 2);
+
+  // 2. Center Deck: Draw horizontal logo above the keycaps (matching physical hardware)
+  drawMacrionGraffitiWordmark(sCtx, 1100, 710, 480, 200, 0);
+
+  // Dynamic Image Loader for high-res logo stamp onto PCB silkscreen
+  if (typeof Image !== 'undefined') {
+    const pcbLogoImg = new Image();
+    pcbLogoImg.crossOrigin = 'anonymous';
+    pcbLogoImg.onload = () => {
+      const off = document.createElement('canvas');
+      off.width = pcbLogoImg.width;
+      off.height = pcbLogoImg.height;
+      const octx = off.getContext('2d');
+      octx.drawImage(pcbLogoImg, 0, 0);
+      octx.globalCompositeOperation = 'source-in';
+      octx.fillStyle = '#0a0d14';
+      octx.fillRect(0, 0, off.width, off.height);
+
+      // Left Edge vertical stamp (replaces text and cube)
+      sCtx.save();
+      sCtx.translate(240, 1340);
+      sCtx.rotate(-Math.PI / 2);
+      sCtx.drawImage(off, -310, -130, 620, 260);
+      sCtx.restore();
+
+      // Center deck horizontal stamp (matches physical hardware)
+      sCtx.save();
+      sCtx.drawImage(off, 860, 610, 480, 200);
+      sCtx.restore();
+
+      silkTex.needsUpdate = true;
+    };
+    pcbLogoImg.src = 'macrion-logo.png';
+    if (!pcbLogoImg.complete) {
+      const fallbackLogo = new Image();
+      fallbackLogo.onload = pcbLogoImg.onload;
+      fallbackLogo.src = 'frontend/macrion-logo.png';
+    }
+  }
+
+  // Immersion Gold (ENIG) Solder Pads framing Center 128×32 OLED Window
+  sCtx.fillStyle = '#f0bc4a';
+  for (let p = 0; p < 6; p++) {
+    const py = 370 + p * 32;
+    sCtx.fillRect(750, py, 36, 14);
+    sCtx.fillRect(1430, py, 36, 14);
+  }
+  for (let p = 0; p < 11; p++) {
+    const px = 810 + p * 54;
+    sCtx.fillRect(px, 570, 16, 36);
   }
 
   // Right Edge: Poetic Quote in lowercase
@@ -738,8 +857,12 @@ function initMacropadStudio() {
   // -------------------------------------------------------------------------
   const oledModuleGroup = new THREE.Group();
 
-  // OLED Carrier Substrate PCB (Deep matte navy blue, 28 × 9 mm)
-  const oledPcbGeom = new THREE.BoxGeometry(28.0, 1.4, 9.2);
+  // OLED Carrier Substrate PCB (Deep matte navy blue, 25.0 × 1.4 × 7.2 mm)
+  // Perfectly centered at X = 2.5, Z = -19.5 mm:
+  // - Left edge is at X = 2.5 - 12.5 = -10.0 mm. Knob right edge is at X = -12.2 mm (2.2 mm clean clearance!).
+  // - Bottom edge is at Z = -19.5 + 3.6 = -15.9 mm. Keycaps top edge is at Z = -6.1 mm (9.8 mm clean clearance!).
+  // DOES NOT TOUCH THE KNOB. DOES NOT TOUCH THE KEYS.
+  const oledPcbGeom = new THREE.BoxGeometry(25.0, 1.4, 7.2);
   oledPcbGeom.translate(0, 3.2, 0);
   const oledPcbMesh = new THREE.Mesh(
     oledPcbGeom,
@@ -748,10 +871,10 @@ function initMacropadStudio() {
   oledPcbMesh.castShadow = true;
   oledModuleGroup.add(oledPcbMesh);
 
-  // 4 Gold I2C Pin Headers
+  // 4 Gold I2C Pin Headers (GND, VCC, SCK, SDA) on Left Edge
   for (let p = 0; p < 4; p++) {
     const pinGeom = new THREE.CylinderGeometry(0.32, 0.32, 3.2, 12);
-    pinGeom.translate(-12.5, 1.8, -3.0 + p * 2.0);
+    pinGeom.translate(-11.0, 1.8, -2.4 + p * 1.6);
     const pinMesh = new THREE.Mesh(pinGeom, enigGoldMat);
     oledModuleGroup.add(pinMesh);
   }
@@ -822,7 +945,7 @@ function initMacropadStudio() {
   });
 
   const oledTex = new THREE.CanvasTexture(oledCanvas);
-  const screenGeom = new THREE.PlaneGeometry(24.0, 6.0);
+  const screenGeom = new THREE.PlaneGeometry(20.0, 5.6);
   screenGeom.rotateX(-Math.PI / 2);
   screenGeom.translate(0, 4.0, 0);
   const screenMesh = new THREE.Mesh(
@@ -832,7 +955,7 @@ function initMacropadStudio() {
   oledModuleGroup.add(screenMesh);
 
   // High-Gloss Protective Glass Cover Plate with Studio Reflections
-  const oledGlassGeom = new THREE.PlaneGeometry(24.5, 6.4);
+  const oledGlassGeom = new THREE.PlaneGeometry(20.5, 5.8);
   oledGlassGeom.rotateX(-Math.PI / 2);
   oledGlassGeom.translate(0, 4.12, 0);
   const oledGlassMesh = new THREE.Mesh(
@@ -854,39 +977,219 @@ function initMacropadStudio() {
   oledGlowLight.position.set(0, 5.5, 0);
   oledModuleGroup.add(oledGlowLight);
 
-  oledModuleGroup.position.set(16, 0.8, -17);
+  // Centered cleanly between Rotary Knob (ends at X = -12.2) and MCU Board (starts at X = 7.5)
+  oledModuleGroup.position.set(2.5, 0.8, -19.5);
   gOLED.add(oledModuleGroup);
 
-  // High-Speed Dual-Core Microcontroller & Top USB-C Receptacle
+  // CR2032 Coin Cell Battery under OLED on PCB (Diameter 20mm, Height 2.0mm)
+  const coinCellGeom = new THREE.CylinderGeometry(9.8, 9.8, 1.8, 32);
+  coinCellGeom.translate(2.5, 1.7, -19.5);
+  const coinCellMesh = new THREE.Mesh(
+    coinCellGeom,
+    new THREE.MeshStandardMaterial({ color: 0xd6dde6, roughness: 0.22, metalness: 0.92 })
+  );
+  coinCellMesh.receiveShadow = true;
+  gPCB.add(coinCellMesh);
+
+  // -------------------------------------------------------------------------
+  // 8B. HIGH-SPEED DUAL-CORE MICROCONTROLLER & PRECISION USB TYPE-C RECEPTACLE
+  // -------------------------------------------------------------------------
   const mcuGroup = new THREE.Group();
-  const mcuPcbGeom = new THREE.BoxGeometry(18, 1.2, 23);
+
+  // 1. MCU Carrier PCB (Royal Blue Solder Mask, 18.0 × 23.5 × 1.2 mm)
+  const mcuPcbGeom = new THREE.BoxGeometry(18.0, 1.2, 23.5);
   mcuPcbGeom.translate(0, 0.6, 0);
   const mcuPcbMesh = new THREE.Mesh(
     mcuPcbGeom,
-    new THREE.MeshStandardMaterial({ color: 0x10264d, roughness: 0.3, metalness: 0.1 })
+    new THREE.MeshStandardMaterial({ color: 0x0c326b, roughness: 0.28, metalness: 0.12 })
   );
+  mcuPcbMesh.receiveShadow = true;
   mcuGroup.add(mcuPcbMesh);
 
-  const chipGeom = new THREE.BoxGeometry(7.0, 0.9, 7.0);
-  chipGeom.translate(0, 1.4, 2);
+  // Castellated gold edge solder pads with bright solder fillets
+  const padGeom = new THREE.BoxGeometry(0.8, 0.35, 0.9);
+  const solderFilletGeom = new THREE.CylinderGeometry(0.4, 0.4, 1.2, 8);
+  solderFilletGeom.rotateX(Math.PI / 2);
+  const solderMat = new THREE.MeshStandardMaterial({ color: 0xd0d8e2, roughness: 0.22, metalness: 0.92 });
+
+  for (let i = 0; i < 14; i++) {
+    const pz = -9.5 + i * 1.35;
+    // Left pads
+    const pMeshL = new THREE.Mesh(padGeom, enigGoldMat);
+    pMeshL.position.set(-8.6, 1.2, pz);
+    mcuGroup.add(pMeshL);
+    const sMeshL = new THREE.Mesh(solderFilletGeom, solderMat);
+    sMeshL.position.set(-9.0, 0.6, pz);
+    mcuGroup.add(sMeshL);
+
+    // Right pads
+    const pMeshR = new THREE.Mesh(padGeom, enigGoldMat);
+    pMeshR.position.set(8.6, 1.2, pz);
+    mcuGroup.add(pMeshR);
+    const sMeshR = new THREE.Mesh(solderFilletGeom, solderMat);
+    sMeshR.position.set(9.0, 0.6, pz);
+    mcuGroup.add(sMeshR);
+  }
+
+  // 5 bottom pads
+  for (let i = 0; i < 5; i++) {
+    const px = -5.0 + i * 2.5;
+    const pMeshB = new THREE.Mesh(padGeom, enigGoldMat);
+    pMeshB.position.set(px, 1.2, 11.3);
+    pMeshB.rotation.y = Math.PI / 2;
+    mcuGroup.add(pMeshB);
+  }
+
+  // 2. High-Speed Dual-Core Controller IC (QFN-56 Package)
+  const chipGeom = new THREE.BoxGeometry(6.8, 0.85, 6.8);
+  chipGeom.translate(0, 1.2 + 0.425, 1.0);
   const chipMesh = new THREE.Mesh(
     chipGeom,
-    new THREE.MeshStandardMaterial({ color: 0x14171a, roughness: 0.25, metalness: 0.2 })
+    new THREE.MeshStandardMaterial({ color: 0x141618, roughness: 0.40, metalness: 0.15 })
   );
+  chipMesh.castShadow = true;
   mcuGroup.add(chipMesh);
 
-  const usbcGeom = new THREE.BoxGeometry(8.9, 3.2, 7.3);
-  usbcGeom.translate(0, 1.8, -10.5);
-  const usbcMesh = new THREE.Mesh(usbcGeom, stainlessSteelMat);
-  usbcMesh.castShadow = true;
-  mcuGroup.add(usbcMesh);
+  // IC Pin-1 Index Dot
+  const dotGeom = new THREE.CylinderGeometry(0.3, 0.3, 0.1, 12);
+  dotGeom.translate(-2.5, 1.2 + 0.86, -1.5);
+  const dotMesh = new THREE.Mesh(dotGeom, new THREE.MeshBasicMaterial({ color: 0x606a78 }));
+  mcuGroup.add(dotMesh);
 
-  const tongueGeom = new THREE.BoxGeometry(6.5, 0.8, 5.0);
-  tongueGeom.translate(0, 1.8, -11.0);
+  // IC 56 Perimeter Leads
+  const leadMat = new THREE.MeshStandardMaterial({ color: 0xd8e0ea, roughness: 0.18, metalness: 0.94 });
+  const leadHGeom = new THREE.BoxGeometry(0.35, 0.25, 0.6);
+  const leadVGeom = new THREE.BoxGeometry(0.6, 0.25, 0.35);
+
+  for (let i = 0; i < 14; i++) {
+    const d = -2.8 + i * 0.43;
+    const lt = new THREE.Mesh(leadHGeom, leadMat);
+    lt.position.set(d, 1.2 + 0.15, 1.0 - 3.7);
+    mcuGroup.add(lt);
+    const lb = new THREE.Mesh(leadHGeom, leadMat);
+    lb.position.set(d, 1.2 + 0.15, 1.0 + 3.7);
+    mcuGroup.add(lb);
+    const ll = new THREE.Mesh(leadVGeom, leadMat);
+    ll.position.set(-3.7, 1.2 + 0.15, 1.0 + d);
+    mcuGroup.add(ll);
+    const lr = new THREE.Mesh(leadVGeom, leadMat);
+    lr.position.set(3.7, 1.2 + 0.15, 1.0 + d);
+    mcuGroup.add(lr);
+  }
+
+  // 3. Quartz Crystal Oscillator
+  const xtalGeom = new THREE.BoxGeometry(3.2, 0.8, 2.5);
+  xtalGeom.translate(0, 1.2 + 0.4, 7.2);
+  const xtalMesh = new THREE.Mesh(
+    xtalGeom,
+    new THREE.MeshStandardMaterial({ color: 0xe0e6ee, roughness: 0.18, metalness: 0.95 })
+  );
+  mcuGroup.add(xtalMesh);
+
+  // 4. Dual Boot & Reset Micro Pushbuttons
+  [-3.5, 3.5].forEach(bz => {
+    const btnBaseGeom = new THREE.BoxGeometry(3.0, 1.4, 2.0);
+    btnBaseGeom.translate(-5.5, 1.2 + 0.7, bz);
+    const btnBaseMesh = new THREE.Mesh(btnBaseGeom, smdResistorMat);
+    mcuGroup.add(btnBaseMesh);
+
+    const plungerGeom = new THREE.CylinderGeometry(0.55, 0.55, 0.4, 12);
+    plungerGeom.translate(-5.5, 1.2 + 1.5, bz);
+    const plungerMesh = new THREE.Mesh(plungerGeom, stainlessSteelMat);
+    mcuGroup.add(plungerMesh);
+  });
+
+  // 5. Authentic USB Type-C Female Receptacle (Pill/Stadium Metal Shell & Gold Pins)
+  const usbcW = 8.94;
+  const usbcH = 3.20;
+  const usbcR = 1.40;
+  const hw = (usbcW - 2 * usbcR) / 2;
+  const hh = usbcH / 2;
+
+  const usbcOuter = new THREE.Shape();
+  usbcOuter.moveTo(-hw, hh);
+  usbcOuter.lineTo(hw, hh);
+  usbcOuter.absarc(hw, hh - usbcR, usbcR, Math.PI / 2, -Math.PI / 2, true);
+  usbcOuter.lineTo(-hw, -hh);
+  usbcOuter.absarc(-hw, -hh + usbcR, usbcR, -Math.PI / 2, Math.PI / 2, true);
+  usbcOuter.closePath();
+
+  const cavW = 8.24;
+  const cavH = 2.50;
+  const cavR = 1.15;
+  const hcw = (cavW - 2 * cavR) / 2;
+  const hch = cavH / 2;
+
+  const usbcHole = new THREE.Path();
+  usbcHole.moveTo(-hcw, hch);
+  usbcHole.lineTo(hcw, hch);
+  usbcHole.absarc(hcw, hch - cavR, cavR, Math.PI / 2, -Math.PI / 2, true);
+  usbcHole.lineTo(-hcw, -hch);
+  usbcHole.absarc(-hcw, -hch + cavR, cavR, -Math.PI / 2, Math.PI / 2, true);
+  usbcHole.closePath();
+  usbcOuter.holes.push(usbcHole);
+
+  const usbcShellGeom = new THREE.ExtrudeGeometry(usbcOuter, {
+    depth: 7.3,
+    bevelEnabled: true,
+    bevelThickness: 0.22,
+    bevelSize: 0.16,
+    bevelSegments: 2
+  });
+  // Center height is Y = 1.2 + 1.6 = 2.8 mm. Extrudes along Z from -11.75 to -4.45 mm.
+  usbcShellGeom.translate(0, 1.2 + hh, -11.75);
+  const usbcShellMesh = new THREE.Mesh(usbcShellGeom, stainlessSteelMat);
+  usbcShellMesh.castShadow = true;
+  mcuGroup.add(usbcShellMesh);
+
+  // Cavity Backplate
+  const backplateShape = new THREE.Shape();
+  backplateShape.moveTo(-hcw, hch);
+  backplateShape.lineTo(hcw, hch);
+  backplateShape.absarc(hcw, hch - cavR, cavR, Math.PI / 2, -Math.PI / 2, true);
+  backplateShape.lineTo(-hcw, -hch);
+  backplateShape.absarc(-hcw, -hch + cavR, cavR, -Math.PI / 2, Math.PI / 2, true);
+  backplateShape.closePath();
+  const backplateGeom = new THREE.ShapeGeometry(backplateShape);
+  backplateGeom.translate(0, 1.2 + hh, -11.75 + 7.2);
+  const backplateMesh = new THREE.Mesh(
+    backplateGeom,
+    new THREE.MeshStandardMaterial({ color: 0x111316, roughness: 0.65, metalness: 0.1 })
+  );
+  mcuGroup.add(backplateMesh);
+
+  // Central Contact Tongue (Insulated Black Dielectric Wafer)
+  const tongueGeom = new THREE.BoxGeometry(6.6, 0.68, 5.2);
+  tongueGeom.translate(0, 1.2 + hh, -11.75 + 2.0 + 2.6);
   const tongueMesh = new THREE.Mesh(tongueGeom, smdResistorMat);
   mcuGroup.add(tongueMesh);
 
-  mcuGroup.position.set(16, 0.8, -17);
+  // 24 Internal Gold-Plated Contact Pins (12 Top + 12 Bottom)
+  const usbcPinGeom = new THREE.BoxGeometry(0.24, 0.08, 3.8);
+  for (let i = 0; i < 12; i++) {
+    const px = -2.75 + i * 0.50;
+    // Top contact fingers
+    const pt = new THREE.Mesh(usbcPinGeom, enigGoldMat);
+    pt.position.set(px, 1.2 + hh + 0.35, -11.75 + 2.4 + 1.9);
+    mcuGroup.add(pt);
+    // Bottom contact fingers
+    const pb = new THREE.Mesh(usbcPinGeom, enigGoldMat);
+    pb.position.set(px, 1.2 + hh - 0.35, -11.75 + 2.4 + 1.9);
+    mcuGroup.add(pb);
+  }
+
+  // 4 PCB Shield Solder Tabs (Through-Hole Mounting Anchors)
+  [-4.6, 4.6].forEach(tx => {
+    [-10.0, -6.0].forEach(tz => {
+      const tabGeom = new THREE.BoxGeometry(0.8, 1.2, 1.2);
+      tabGeom.translate(tx, 1.2, tz);
+      const tabMesh = new THREE.Mesh(tabGeom, solderMat);
+      mcuGroup.add(tabMesh);
+    });
+  });
+
+  // Placed at top-right (X = 16.5 mm, Z = -23.25 mm), aligning Type-C receptacle mouth flush with rear casing edge at Z = -35.0 mm!
+  mcuGroup.position.set(16.5, 0.8, -23.25);
   gPCB.add(mcuGroup);
 
   // -------------------------------------------------------------------------
@@ -1170,21 +1473,55 @@ function initMacropadStudio() {
   // -------------------------------------------------------------------------
   // 11. REWORKED CASING: 100% IN-BOUNDS KEY WELL & GLASSMORPHIC AESTHETICS
   // -------------------------------------------------------------------------
-  // 70 × 70 mm casing profile with 8.0 mm corner fillets.
-  // Upper surface is at Y = 8.6 mm.
-  const topShellShape = createRoundedRectShape(70, 70, 8.0);
+  // 70 × 70 mm casing profile with 8.0 mm corner fillets,
+  // featuring an open precision rear port slot at X = 16.5 mm for direct Type-C plug access!
+  const topShellShape = new THREE.Shape();
+  const x0 = -35;
+  const y0 = -35;
+  const w = 70;
+  const h = 70;
+  const r = 8.0;
+
+  // Start at bottom-left corner arc
+  topShellShape.moveTo(x0 + r, y0);
+
+  // Bottom edge (Rear casing wall Z = -35.0 mm): open port slot at X in [11.3, 21.7] mm!
+  // Center is X = 16.5 mm (Width = 10.4 mm, Depth = 3.5 mm)
+  topShellShape.lineTo(11.3, y0);
+  topShellShape.lineTo(11.3, y0 + 3.5);
+  topShellShape.lineTo(21.7, y0 + 3.5);
+  topShellShape.lineTo(21.7, y0);
+  topShellShape.lineTo(x0 + w - r, y0);
+
+  // Bottom-right corner
+  topShellShape.quadraticCurveTo(x0 + w, y0, x0 + w, y0 + r);
+  // Right edge
+  topShellShape.lineTo(x0 + w, y0 + h - r);
+  // Top-right corner
+  topShellShape.quadraticCurveTo(x0 + w, y0 + h, x0 + w - r, y0 + h);
+  // Top edge (Front wall)
+  topShellShape.lineTo(x0 + r, y0 + h);
+  // Top-left corner
+  topShellShape.quadraticCurveTo(x0, y0 + h, x0, y0 + h - r);
+  // Left edge
+  topShellShape.lineTo(x0, y0 + r);
+  // Bottom-left corner
+  topShellShape.quadraticCurveTo(x0, y0, x0 + r, y0);
 
   // Circular Port for Rotary Knob (Radius 10.2 mm)
   const encCut = new THREE.Path();
   encCut.absarc(-21, -20, 10.2, 0, Math.PI * 2, true);
   topShellShape.holes.push(encCut);
 
-  // Slim 4:1 Rectangular Bezel Port for 128 × 32 OLED Display (25 × 6.8 mm)
+  // Slim Rectangular Bezel Port for 128 × 32 OLED Display (22 × 6.6 mm)
+  // Centered at X = 2.5, Z = -19.5 mm:
+  // - Clear of knob hole by 2.3 mm (Knob hole ends at X = -10.8 mm)
+  // - Clear of key well by 9.4 mm (Key well starts at Z = -6.8 mm)
   const oledCut = new THREE.Path();
-  oledCut.moveTo(3.5, -20.4);
-  oledCut.lineTo(28.5, -20.4);
-  oledCut.lineTo(28.5, -13.6);
-  oledCut.lineTo(3.5, -13.6);
+  oledCut.moveTo(-8.5, -22.8);
+  oledCut.lineTo(13.5, -22.8);
+  oledCut.lineTo(13.5, -16.2);
+  oledCut.lineTo(-8.5, -16.2);
   oledCut.closePath();
   topShellShape.holes.push(oledCut);
 
@@ -1214,6 +1551,46 @@ function initMacropadStudio() {
   topShellMesh.castShadow = true;
   topShellMesh.receiveShadow = true;
   gTopCase.add(topShellMesh);
+
+  // Sculpted Rear USB Type-C Port Bezel Cutout on Casing Wall (X = 16.5 mm, Z = -35.0 mm)
+  const portBezelOuter = new THREE.Shape();
+  const pbW = 11.2;
+  const pbH = 4.6;
+  const pbR = 2.3;
+  const hpbW = (pbW - 2 * pbR) / 2;
+  const hpbH = pbH / 2;
+  portBezelOuter.moveTo(-hpbW, hpbH);
+  portBezelOuter.lineTo(hpbW, hpbH);
+  portBezelOuter.absarc(hpbW, hpbH - pbR, pbR, Math.PI / 2, -Math.PI / 2, true);
+  portBezelOuter.lineTo(-hpbW, -hpbH);
+  portBezelOuter.absarc(-hpbW, -hpbH + pbR, pbR, -Math.PI / 2, Math.PI / 2, true);
+  portBezelOuter.closePath();
+
+  const portBezelInner = new THREE.Path();
+  const pbiW = 9.3;
+  const pbiH = 3.5;
+  const pbiR = 1.6;
+  const hpbiW = (pbiW - 2 * pbiR) / 2;
+  const hpbiH = pbiH / 2;
+  portBezelInner.moveTo(-hpbiW, hpbiH);
+  portBezelInner.lineTo(hpbiW, hpbiH);
+  portBezelInner.absarc(hpbiW, hpbiH - pbiR, pbiR, Math.PI / 2, -Math.PI / 2, true);
+  portBezelInner.lineTo(-hpbiW, -hpbiH);
+  portBezelInner.absarc(-hpbiW, -hpbiH + pbiR, pbiR, -Math.PI / 2, Math.PI / 2, true);
+  portBezelInner.closePath();
+  portBezelOuter.holes.push(portBezelInner);
+
+  const portBezelGeom = new THREE.ExtrudeGeometry(portBezelOuter, {
+    depth: 3.5,
+    bevelEnabled: true,
+    bevelThickness: 0.35,
+    bevelSize: 0.3,
+    bevelSegments: 2
+  });
+  portBezelGeom.translate(16.5, 3.6, -35.0);
+  const portBezelMesh = new THREE.Mesh(portBezelGeom, frostedCaseMat);
+  portBezelMesh.castShadow = true;
+  gTopCase.add(portBezelMesh);
 
   // Bottom Frosted Glass Base Plate (70 × 70 × 3.0 mm) with Counterbored Screw Holes
   const bottomPlateShape = createRoundedRectShape(70, 70, 8.0);
@@ -1465,6 +1842,8 @@ function initMacropadStudio() {
 
   // Apply initial assembled state
   applyExpansion(0.0);
+
+  window.__macropad3d = { scene, camera, renderer, canvas, modelRoot, applyExpansion };
 
   // -------------------------------------------------------------------------
   // 15. INTERACTION: CLICK-TO-TOGGLE EXPAND / ASSEMBLE & ORBIT DRAG

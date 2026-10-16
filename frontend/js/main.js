@@ -19,4 +19,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // Initialize pre-order modal & checkout flow
   // Note: no finish selection needed since we removed finishes section
   initPreorderModal();
+
+  // Instant scroll if URL has hash
+  if (window.location.hash) {
+    const el = document.querySelector(window.location.hash);
+    if (el) el.scrollIntoView({ behavior: 'instant', block: 'center' });
+  }
 });
