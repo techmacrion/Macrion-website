@@ -22,3 +22,5 @@ backend/data/*.db
 .env.local
 
 graphify-out/
+.neon
+node_modules/
