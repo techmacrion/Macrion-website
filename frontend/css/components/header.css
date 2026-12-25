@@ -86,6 +86,12 @@ header .nav-cta:hover {
   opacity: 1;
 }
 
+@media (max-width: 820px) {
+  header .nav-optional {
+    display: none;
+  }
+}
+
 @media (max-width: 600px) {
   header a {
     margin-left: 16px;

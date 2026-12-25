@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Order — Macrion</title>
+  <meta name="description" content="Order the Macrion macrokeypad, delivered anywhere in India, or track an existing order.">
+  <link rel="icon" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- print, then all: a slow font server must not hold up the page -->
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body class="order-page">
+  <header>
+    <a href="index.html" class="header-brand" aria-label="Macrion Home">
+      <img src="macrion-logo-white.png" alt="" class="header-logo-icon" width="38" height="38">
+    </a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="#order" data-view="order">Order</a>
+      <a href="#track" data-view="track">Track order</a>
+    </nav>
+  </header>
+
+  <main class="order-main">
+    <!-- Place an order -->
+    <div id="view-order">
+      <h1>Make it yours</h1>
+      <p class="order-intro">Delivery anywhere in India. No payment is taken on this page.</p>
+
+      <form id="order-form" class="order-layout" novalidate>
+        <div class="order-fields">
+          <fieldset class="order-card">
+            <legend>Contact</legend>
+            <div class="field span-2">
+              <label for="full_name">Full name</label>
+              <input class="form-control" id="full_name" name="full_name" autocomplete="name" maxlength="100" required>
+            </div>
+            <div class="field">
+              <label for="phone">Mobile number</label>
+              <div class="phone-input">
+                <span aria-hidden="true">+91</span>
+                <input class="form-control" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="98765 43210" required>
+              </div>
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input class="form-control" id="email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="name@example.com" required>
+            </div>
+          </fieldset>
+
+          <fieldset class="order-card">
+            <legend>Delivery address</legend>
+            <div class="field span-2">
+              <label for="pincode">PIN code</label>
+              <input class="form-control pin-input" id="pincode" name="pincode" inputmode="numeric" autocomplete="postal-code" maxlength="7" placeholder="560001" required>
+              <p class="field-hint" id="pincode-status" role="status">We'll fill in your city and state.</p>
+            </div>
+            <div class="field span-2">
+              <label for="address_line1">Flat, house number, building</label>
+              <input class="form-control" id="address_line1" name="address_line1" autocomplete="address-line1" maxlength="200" required>
+            </div>
+            <div class="field span-2">
+              <label for="address_line2">Street, area, locality</label>
+              <input class="form-control" id="address_line2" name="address_line2" autocomplete="address-line2" maxlength="200" list="areas" required>
+              <datalist id="areas"></datalist>
+            </div>
+            <div class="field span-2">
+              <label for="landmark">Landmark <span class="optional">(optional)</span></label>
+              <input class="form-control" id="landmark" name="landmark" maxlength="200" placeholder="e.g. Near the metro station">
+            </div>
+            <div class="field">
+              <label for="city">City or district</label>
+              <input class="form-control" id="city" name="city" autocomplete="address-level2" maxlength="100" required>
+            </div>
+            <div class="field">
+              <label for="state">State or union territory</label>
+              <select class="form-control" id="state" name="state" autocomplete="address-level1" required>
+                <option value="">Choose…</option>
+              </select>
+            </div>
+          </fieldset>
+        </div>
+
+        <aside class="order-card order-side" aria-label="Order summary">
+          <img src="macrion-product.webp" alt="Macrion macrokeypad in its clear case" width="800" height="560">
+          <div class="order-item">
+            <div>
+              <strong>Macrion Macrokeypad</strong>
+              <span>6 keys, rotary dial, clear case</span>
+            </div>
+            <div class="stepper" role="group" aria-label="Quantity">
+              <button type="button" id="qty-minus" aria-label="Remove one">−</button>
+              <output id="qty">1</output>
+              <button type="button" id="qty-plus" aria-label="Add one">+</button>
+            </div>
+          </div>
+          <p class="field-hint" id="qty-hint"></p>
+
+          <div class="summary-row"><span id="sum-label">Price</span><span id="sum-price">—</span></div>
+          <div class="summary-row"><span>Delivery</span><span id="sum-shipping">—</span></div>
+          <div class="summary-row total"><span>Total</span><span class="price" id="sum-total">—</span></div>
+          <p class="field-hint" id="sum-gst"></p>
+
+          <button type="submit" class="submit-btn" id="place-order" disabled>Place order</button>
+          <p class="form-error" id="form-error" role="alert"></p>
+        </aside>
+      </form>
+    </div>
+
+    <!-- Confirmation -->
+    <div id="view-done" hidden>
+      <div class="order-card order-narrow">
+        <div class="order-success-icon" aria-hidden="true">✓</div>
+        <h1 tabindex="-1">Order confirmed</h1>
+        <p class="order-intro">Save your order number. You'll need it, with your email or mobile number, to track this order. No payment has been taken yet.</p>
+        <div class="order-ref">
+          <code id="done-ref"></code>
+          <button type="button" id="copy-ref">Copy</button>
+        </div>
+        <div id="done-details"></div>
+        <div class="order-actions">
+          <button type="button" id="print-order">Print</button>
+          <a href="index.html">Back to home</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Track an order -->
+    <div id="view-track" hidden>
+      <div class="order-card order-narrow">
+        <h1>Track your order</h1>
+        <p class="order-intro">Enter your order number and the email or mobile number you ordered with.</p>
+        <form id="track-form">
+          <div class="field">
+            <label for="track-ref">Order number</label>
+            <input class="form-control" id="track-ref" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="MCR-1A2B3C4D" required>
+          </div>
+          <div class="field">
+            <label for="track-contact">Email or mobile number</label>
+            <input class="form-control" id="track-contact" autocomplete="email" required>
+          </div>
+          <button type="submit" class="submit-btn">Track order</button>
+          <p class="form-error" id="track-error" role="alert"></p>
+        </form>
+        <div id="track-result" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <p class="order-help">Questions? Email <a href="mailto:tech.macrion@gmail.com">tech.macrion@gmail.com</a></p>
+  </main>
+
+  <script type="module" src="js/order.js"></script>
+</body>
+</html>

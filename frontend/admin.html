@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Orders — Macrion admin</title>
+  <link rel="icon" href="favicon.png">
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body class="order-page admin-page">
+  <header>
+    <a href="index.html" class="header-brand" aria-label="Macrion Home">
+      <img src="macrion-logo-white.png" alt="" class="header-logo-icon" width="38" height="38">
+    </a>
+    <nav><a href="#" id="logout" hidden>Log out</a></nav>
+  </header>
+
+  <main class="order-main">
+    <form id="login" class="order-card order-narrow">
+      <h1>Admin</h1>
+      <div class="field">
+        <label for="password">Password</label>
+        <input class="form-control" id="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="submit-btn">Log in</button>
+      <p class="form-error" id="login-error" role="alert"></p>
+    </form>
+
+    <div id="orders" hidden>
+      <div class="admin-head">
+        <h1>Orders</h1>
+        <p id="received"></p>
+      </div>
+      <div class="admin-filters" id="filters" role="group" aria-label="Show orders by status"></div>
+      <div class="admin-tools">
+        <input class="form-control" id="search" type="search" aria-label="Search orders" placeholder="Search name, mobile, order number, city or PIN">
+        <button type="button" id="refresh">Refresh</button>
+        <button type="button" id="export">Export to Excel</button>
+        <button type="button" id="export-emails">Export newsletter emails</button>
+      </div>
+      <p class="admin-empty" id="empty" role="status"></p>
+      <ul class="admin-list" id="list"></ul>
+    </div>
+  </main>
+
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

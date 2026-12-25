@@ -1,0 +1,139 @@
+.roles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+  align-content: center;
+  padding-top: 96px;
+  padding-bottom: 96px;
+}
+
+.roles h2 {
+  font-size: clamp(1.9rem, 3.6vw, 2.9rem);
+  text-wrap: balance;
+}
+
+.roles-picker {
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.roles-picker label {
+  position: relative;
+  cursor: pointer;
+}
+
+.roles-picker input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.roles-picker span {
+  display: block;
+  padding: 11px 18px;
+  border-radius: 99px;
+  border: 1px solid var(--surface-card-border);
+  background: var(--bg-navy-chromatic);
+  font-size: 0.92rem;
+  font-weight: 500;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.roles-picker label:hover span {
+  border-color: var(--accent);
+}
+
+.roles-picker input:checked + span {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #030508;
+  font-weight: 600;
+}
+
+.roles-picker input:focus-visible + span {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.roles .panel {
+  max-width: none;
+}
+
+.roles-pad {
+  padding: 28px;
+  border-radius: 28px;
+  background: var(--surface-panel);
+  border: 1px solid var(--surface-border);
+}
+
+.roles-app,
+.roles-dial {
+  color: var(--chrome-mid);
+  font-size: 0.95rem;
+}
+
+.roles-keys {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.roles-keys li {
+  min-height: 118px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--bg-navy-chromatic);
+  border: 1px solid var(--surface-card-border);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.roles-keys b {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.roles-keys kbd {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--chrome-mid);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 900px) {
+  .roles {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+}
+
+@media (max-width: 480px) {
+  .roles-pad {
+    padding: 18px;
+    border-radius: 20px;
+  }
+  .roles-keys {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .roles-keys li {
+    min-height: 92px;
+  }
+}

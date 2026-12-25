@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
 """
 Macrion Platform Launcher
-Usage: python3 run_server.py
+Usage: python run_server.py
+
+Environment:
+  PORT         Port to listen on (default 5001)
+  HOST         Address to listen on (default 127.0.0.1, this computer only).
+               Use 0.0.0.0 to open the site from your phone on the same Wi-Fi.
+  FLASK_DEBUG  Set to 1 for auto-reload and the debugger. Never use it with HOST=0.0.0.0.
+  ADMIN_TOKEN  Password for the admin page, at least 12 characters.
 """
 
-import sys
 import os
+import sys
 
 # Ensure project root is in python path
 sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
@@ -15,12 +22,6 @@ from backend.app import create_app
 if __name__ == "__main__":
     app = create_app()
     port = int(os.environ.get("PORT", 5001))
-    print("=" * 60)
-    print("  🎧 MACRION ONE — SOUND ARCHITECTURE SERVER")
-    print("=" * 60)
-    print(f"  Local URL:      http://localhost:{port}")
-    print(f"  Health Check:   http://localhost:{port}/api/health")
-    print(f"  Product API:    http://localhost:{port}/api/product")
-    print(f"  Pre-orders API: http://localhost:{port}/api/preorders")
-    print("=" * 60)
-    app.run(host="0.0.0.0", port=port, debug=True)
+    host = os.environ.get("HOST", "127.0.0.1")
+    print(f"Macrion running at http://localhost:{port}  (order: /order, admin: /admin)")
+    app.run(host=host, port=port, debug=os.environ.get("FLASK_DEBUG") == "1")

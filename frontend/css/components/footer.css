@@ -3,8 +3,7 @@ footer {
   z-index: var(--z-content);
   padding: 60px var(--page-padding) 40px var(--page-padding);
   border-top: 1px solid rgba(140, 185, 245, 0.12);
-  background: rgba(4, 7, 16, 0.75);
-  backdrop-filter: blur(14px);
+  background: rgba(4, 7, 16, 0.92);
 }
 
 .footer-content {
@@ -88,7 +87,9 @@ footer {
 
 .footer-links {
   display: flex;
-  gap: 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 20px;
 }
 
 .footer-links a {

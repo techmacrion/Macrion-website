@@ -20,11 +20,13 @@
   font-weight: 800;
   line-height: 1.05;
   color: #ffffff;
+  text-shadow: 0 2px 24px rgba(3, 8, 20, 0.75);
   margin-bottom: 24px;
 }
 
 .cta p {
-  color: var(--dim);
+  color: #dce8f7;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.95), 0 0 26px rgba(3, 8, 20, 0.95);
   font-size: 1.1rem;
   max-width: 440px;
   margin: 0 auto 36px auto;

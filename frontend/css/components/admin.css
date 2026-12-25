@@ -1,0 +1,119 @@
+/* Admin page. Cards, fields and buttons come from order.css and forms.css. */
+.admin-page {
+  color-scheme: dark;
+}
+
+.admin-page [hidden] {
+  display: none;
+}
+
+.admin-page #login h1 {
+  margin-bottom: 20px;
+}
+
+.admin-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 24px;
+  margin-bottom: 20px;
+}
+
+.admin-head p {
+  font-size: 1.1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-filters,
+.admin-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.admin-tools input {
+  flex: 1 1 280px;
+}
+
+.admin-filters button,
+.admin-tools button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid rgba(160, 200, 255, 0.34);
+  border-radius: 99px;
+  background: none;
+  color: #ffffff;
+  font: 500 0.92rem var(--font-sans);
+  cursor: pointer;
+}
+
+.admin-filters button:hover,
+.admin-tools button:hover {
+  background: rgba(77, 148, 255, 0.2);
+}
+
+.admin-filters button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #030508;
+}
+
+.admin-list {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+
+.admin-list li {
+  display: grid;
+  grid-template-columns: 1.1fr 1.4fr 1.7fr 0.8fr 150px;
+  gap: 20px;
+  padding: 20px;
+  line-height: 1.55;
+  font-size: 0.92rem;
+}
+
+.admin-list li > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-list select {
+  align-self: start;
+}
+
+.admin-list div > * {
+  display: block;
+}
+
+.admin-list code {
+  font: 700 0.95rem 'JetBrains Mono', monospace;
+}
+
+.admin-list span,
+.admin-list address {
+  color: #a9bdd6;
+}
+
+.admin-list address {
+  font-style: normal;
+  white-space: pre-line;
+}
+
+.admin-list a {
+  color: #9cc4ff;
+}
+
+.admin-empty {
+  color: #a9bdd6;
+}
+
+@media (max-width: 900px) {
+  .admin-list li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}

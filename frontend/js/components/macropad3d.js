@@ -164,13 +164,13 @@ function initMacropadStudio() {
     canvas,
     antialias: true,
     alpha: true,
-    preserveDrawingBuffer: true,
     powerPreference: 'high-performance'
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setSize(initialWidth, initialHeight);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false; // applyExpansion() asks for a redraw when parts move
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.35;
 
@@ -676,7 +676,6 @@ function initMacropadStudio() {
   // Dynamic Image Loader for high-res logo stamp onto PCB silkscreen
   if (typeof Image !== 'undefined') {
     const pcbLogoImg = new Image();
-    pcbLogoImg.crossOrigin = 'anonymous';
     pcbLogoImg.onload = () => {
       const off = document.createElement('canvas');
       off.width = pcbLogoImg.width;
@@ -701,12 +700,7 @@ function initMacropadStudio() {
 
       silkTex.needsUpdate = true;
     };
-    pcbLogoImg.src = 'macrion-logo.png';
-    if (!pcbLogoImg.complete) {
-      const fallbackLogo = new Image();
-      fallbackLogo.onload = pcbLogoImg.onload;
-      fallbackLogo.src = 'frontend/macrion-logo.png';
-    }
+    pcbLogoImg.src = 'macrion-logo.webp';
   }
 
   // Immersion Gold (ENIG) Solder Pads framing Center 128×32 OLED Window
@@ -733,7 +727,12 @@ function initMacropadStudio() {
 
   const silkTex = new THREE.CanvasTexture(silkCanvas);
   silkTex.anisotropy = 4;
-  const silkPlaneGeom = new THREE.PlaneGeometry(69.2, 69.2);
+  // Same rounded outline as the board, so no square corners stick out of the case
+  const silkPlaneGeom = new THREE.ShapeGeometry(createRoundedRectShape(69.2, 69.2, 7.6));
+  const silkPos = silkPlaneGeom.attributes.position;
+  for (let i = 0; i < silkPos.count; i++) {
+    silkPlaneGeom.attributes.uv.setXY(i, silkPos.getX(i) / 69.2 + 0.5, silkPos.getY(i) / 69.2 + 0.5);
+  }
   silkPlaneGeom.rotateX(-Math.PI / 2);
   silkPlaneGeom.translate(0, 0.81, 0);
   const silkMesh = new THREE.Mesh(
@@ -1805,6 +1804,7 @@ function initMacropadStudio() {
 
   function applyExpansion(p) {
     const t = smoothstep(p);
+    renderer.shadowMap.needsUpdate = true;
 
     // Assembled state:
     // Casing top deck = Y = 5.0 + 3.6 = 8.6 mm.
@@ -1840,6 +1840,62 @@ function initMacropadStudio() {
     // contactShadowMesh.material.opacity = 0.92 - t * 0.38;
   }
 
+  // Draw calls are the main CPU cost of this scene. Solid parts that share a
+  // material and never move relative to each other become a single mesh.
+  // Transparent parts stay separate so they keep sorting correctly.
+  function mergeSolidMeshes(root, skip = []) {
+    root.updateMatrixWorld(true);
+    const toRoot = root.matrixWorld.clone().invert();
+    const buckets = new Map();
+
+    (function collect(node) {
+      node.children.forEach(child => {
+        if (skip.includes(child)) return;
+        if (child.isMesh && !child.material.transparent) {
+          const m = child.material;
+          const key = [
+            m.type, m.color.getHex(), m.roughness, m.metalness, m.side,
+            m.map ? m.map.uuid : '', child.castShadow, child.receiveShadow
+          ].join('|');
+          if (!buckets.has(key)) buckets.set(key, []);
+          buckets.get(key).push(child);
+        }
+        collect(child);
+      });
+    })(root);
+
+    buckets.forEach(meshes => {
+      if (meshes.length < 2) return;
+      const parts = meshes.map(mesh => {
+        const g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
+        return g.applyMatrix4(toRoot.clone().multiply(mesh.matrixWorld));
+      });
+      const merged = new THREE.BufferGeometry();
+      [['position', 3], ['normal', 3], ['uv', 2]].forEach(([name, size]) => {
+        const total = parts.reduce((n, g) => n + g.attributes[name].array.length, 0);
+        const data = new Float32Array(total);
+        let offset = 0;
+        parts.forEach(g => {
+          data.set(g.attributes[name].array, offset);
+          offset += g.attributes[name].array.length;
+        });
+        merged.setAttribute(name, new THREE.BufferAttribute(data, size));
+      });
+      const mesh = new THREE.Mesh(merged, meshes[0].material);
+      mesh.castShadow = meshes[0].castShadow;
+      mesh.receiveShadow = meshes[0].receiveShadow;
+      root.add(mesh);
+      meshes.forEach(old => {
+        old.parent.remove(old);
+        old.geometry.dispose();
+      });
+    });
+  }
+
+  const movingKeycaps = keycapMeshes.map(km => km.group);
+  modelRoot.children.forEach(group => mergeSolidMeshes(group, movingKeycaps));
+  movingKeycaps.forEach(group => mergeSolidMeshes(group));
+
   // Apply initial assembled state
   applyExpansion(0.0);
 
@@ -1848,13 +1904,9 @@ function initMacropadStudio() {
   // -------------------------------------------------------------------------
   // 15. INTERACTION: CLICK-TO-TOGGLE EXPAND / ASSEMBLE & ORBIT DRAG
   // -------------------------------------------------------------------------
-  let isOrbiting = true;
   let isDragging = false;
-  let pointerDownX = 0;
-  let pointerDownY = 0;
   let prevMouseX = 0;
   let prevMouseY = 0;
-  let pointerDownTime = 0;
   let rotX = 0;
   let rotY = 0;
   let targetRotX = 0;
@@ -1862,11 +1914,8 @@ function initMacropadStudio() {
 
   canvas.addEventListener('pointerdown', e => {
     isDragging = true;
-    pointerDownX = e.clientX;
-    pointerDownY = e.clientY;
     prevMouseX = e.clientX;
     prevMouseY = e.clientY;
-    pointerDownTime = performance.now();
     canvas.style.cursor = 'grabbing';
   });
 
@@ -1882,17 +1931,15 @@ function initMacropadStudio() {
     targetRotX = Math.max(-Math.PI / 4, Math.min(Math.PI / 3, targetRotX));
   });
 
-  window.addEventListener('pointerup', e => {
+  function endDrag() {
     if (!isDragging) return;
     isDragging = false;
     canvas.style.cursor = 'pointer';
+  }
 
-    const dist = Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY);
-    const elapsed = performance.now() - pointerDownTime;
-
-    // Click toggle removed: expansion is now driven smoothly by scroll progress.
-    // Dragging to rotate and orbit is preserved.
-  });
+  window.addEventListener('pointerup', endDrag);
+  // Touch scrolling cancels the pointer instead of releasing it
+  window.addEventListener('pointercancel', endDrag);
 
   // Allow standard page scrolling across canvas without getting stuck.
   // Zooming can still be adjusted when Ctrl key is held, or pinch-to-zoom.
@@ -1907,70 +1954,92 @@ function initMacropadStudio() {
   // -------------------------------------------------------------------------
   // 16. ANIMATION RENDER LOOP WITH NATURAL FLOATING LEVITATION (FLUID 60 FPS)
   // -------------------------------------------------------------------------
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let rafId = null;
+  let lastTime = 0;
   let idleTime = 0;
 
-  function animate() {
-    rafId = requestAnimationFrame(animate);
+  function renderFrame(dt) {
+    // Same easing speed on 60 Hz, 120 Hz and slow devices
+    const ease = rate => 1 - Math.pow(1 - rate, dt * 60);
 
-    currentExpansion += (targetExpansion - currentExpansion) * 0.08;
-    applyExpansion(currentExpansion);
-
-    if (isOrbiting && !isDragging) {
-      targetRotY += 0.003;
+    const gap = targetExpansion - currentExpansion;
+    if (gap !== 0) {
+      currentExpansion = Math.abs(gap) < 0.0005 ? targetExpansion : currentExpansion + gap * ease(0.14);
+      applyExpansion(currentExpansion);
     }
 
-    rotX += (targetRotX - rotX) * 0.07;
-    rotY += (targetRotY - rotY) * 0.07;
-    zoomDist += (targetZoomDist - zoomDist) * 0.07;
+    if (!isDragging && !still) {
+      targetRotY += 0.18 * dt;
+      idleTime += 1.2 * dt;
+    }
 
-    const baseElevation = 0.54;
-    const elev = baseElevation + rotX;
-    const cy = Math.sin(elev) * zoomDist;
-    const hDist = Math.cos(elev) * zoomDist;
-    const cx = Math.sin(rotY + Math.PI / 4) * hDist;
-    const cz = Math.cos(rotY + Math.PI / 4) * hDist;
+    rotX += (targetRotX - rotX) * ease(0.12);
+    rotY += (targetRotY - rotY) * ease(0.12);
+    zoomDist += (targetZoomDist - zoomDist) * ease(0.12);
 
-    camera.position.set(cx, cy, cz);
-    camera.lookAt(0, 10.5, 0);
+    // Step back while the parts spread out so that nothing is cut off
+    const dist = zoomDist * (1 + 0.28 * smoothstep(currentExpansion));
+    const elev = 0.54 + rotX;
+    const hDist = Math.cos(elev) * dist;
+    // Float the camera rather than the model: it looks the same, and the
+    // shadow map stays valid between frames.
+    const bob = Math.sin(idleTime) * 1.5;
 
-    idleTime += 0.02;
-    modelRoot.position.y = Math.sin(idleTime) * 1.5;
-
+    camera.position.set(
+      Math.sin(rotY + Math.PI / 4) * hDist,
+      Math.sin(elev) * dist - bob,
+      Math.cos(rotY + Math.PI / 4) * hDist
+    );
+    camera.lookAt(0, 10.5 - bob, 0);
     renderer.render(scene, camera);
   }
 
-  animate();
+  function animate(now) {
+    rafId = requestAnimationFrame(animate);
+    const dt = Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
+    renderFrame(dt);
+  }
 
   // -------------------------------------------------------------------------
-  // 17. ROBUST RESIZE HANDLING (WINDOW + RESIZEOBSERVER)
+  // 17. RESIZE HANDLING & ONLY RENDERING WHILE ON SCREEN
   // -------------------------------------------------------------------------
+  let viewW = 0;
+  let viewH = 0;
+
   function handleResize() {
-    const w = container.clientWidth || window.innerWidth || 960;
-    const h = Math.max(container.clientHeight || 580, 500);
-    if (w > 0 && h > 0) {
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+    if (!w || !h || (w === viewW && h === viewH)) return;
+    viewW = w;
+    viewH = h;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+    renderFrame(0); // resizing clears the canvas, so redraw before it is shown
+  }
+
+  handleResize(); // the first frame also compiles the shaders, before the user scrolls here
+  new ResizeObserver(handleResize).observe(container);
+
+  new IntersectionObserver(entries => {
+    const visible = entries[entries.length - 1].isIntersecting;
+    if (visible && rafId === null) {
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(animate);
+    } else if (!visible && rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
     }
-  }
-
-  window.addEventListener('resize', handleResize);
-  if (typeof window !== 'undefined' && window.ResizeObserver) {
-    const ro = new ResizeObserver(handleResize);
-    ro.observe(container);
-  }
-
-  requestAnimationFrame(handleResize);
-  setTimeout(handleResize, 100);
-  setTimeout(handleResize, 400);
+  }, { rootMargin: '100px' }).observe(container);
 }
 
-// Resilient Bootloader
-if (typeof document !== 'undefined') {
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initMacropadStudio);
-  } else {
-    initMacropadStudio();
-  }
+// Build the scene once the page has painted, so it doesn't delay the hero
+function bootMacropadStudio() {
+  if (window.requestIdleCallback) requestIdleCallback(initMacropadStudio, { timeout: 1500 });
+  else setTimeout(initMacropadStudio, 200);
 }
+
+if (document.readyState === 'complete') bootMacropadStudio();
+else window.addEventListener('load', bootMacropadStudio);

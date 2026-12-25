@@ -1,5 +1,5 @@
 /* ===================================================================
-   MACRION AUDIO DESIGN SYSTEM
+   MACRION DESIGN SYSTEM
    Modular CSS Architecture
    =================================================================== */
 
@@ -11,10 +11,13 @@
 @import "./components/header.css";
 @import "./components/hero.css";
 @import "./components/panels.css";
+@import "./components/roles.css";
 @import "./components/circuit.css";
 @import "./components/macropad3d.css";
 @import "./components/specs.css";
 @import "./components/cta.css";
-@import "./components/modal.css";
+@import "./components/forms.css";
+@import "./components/order.css";
+@import "./components/admin.css";
 @import "./components/toast.css";
 @import "./components/footer.css";

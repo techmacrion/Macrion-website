@@ -1,28 +1,51 @@
 /**
- * Macrion Frontend Orchestrator
- * Bootstraps and coordinates all frontend components.
+ * Macrion homepage
+ * One animation loop drives smooth scroll, scroll effects and the background,
+ * in that order, so everything on screen uses the same scroll position.
  */
 
 import { initWebGLBackground } from './components/webgl-background.js';
 import { initScrollEffects } from './components/scroll-effects.js';
-import { initPreorderModal } from './components/preorder-modal.js';
+import { fillDownloads, fillPrices, initNewsletter } from './components/ui.js';
+import { initRoles } from './components/roles.js';
+import { ApiService } from './api.js';
 
-document.addEventListener('DOMContentLoaded', () => {
-  console.log('🎧 Macrion Client Initialized');
+const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Initialize WebGL shader background
-  initWebGLBackground();
+function initSmoothScroll() {
+  if (typeof Lenis === 'undefined' || still) return null;
+  // lerp follows the wheel closely; a fixed duration restarts on every tick and feels laggy
+  const lenis = new Lenis({ lerp: 0.14, smoothWheel: true });
+  window.lenis = lenis;
 
-  // Initialize scroll progress, reveals, and hero parallax
-  initScrollEffects();
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', e => {
+      const id = anchor.getAttribute('href');
+      const target = id === '#' ? 0 : document.querySelector(id);
+      if (target === null) return;
+      e.preventDefault();
+      lenis.scrollTo(target, { duration: 1.2 });
+    });
+  });
+  return lenis;
+}
 
-  // Initialize pre-order modal & checkout flow
-  // Note: no finish selection needed since we removed finishes section
-  initPreorderModal();
+initRoles();
+const lenis = initSmoothScroll();
+const updateScrollEffects = initScrollEffects(still);
+const drawBackground = initWebGLBackground(still);
 
-  // Instant scroll if URL has hash
-  if (window.location.hash) {
-    const el = document.querySelector(window.location.hash);
-    if (el) el.scrollIntoView({ behavior: 'instant', block: 'center' });
-  }
+function frame(now) {
+  lenis?.raf(now);
+  updateScrollEffects();
+  drawBackground?.(now);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+initNewsletter();
+ApiService.getProductData().then(res => {
+  if (!res) return;
+  fillPrices(res.data);
+  fillDownloads(res.data.software);
 });

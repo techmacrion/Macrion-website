@@ -4,16 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Macrion — Reinvent Your Workflow</title>
-  <meta name="description" content="Macrion: The high-precision macrokeypad engineered to reinvent your workflow and elevate tactile efficiency.">
+  <meta name="description" content="Macrion is a macrokeypad with six keys and a dial for editors, designers, creatives, coders, gamers and everyone who works in Excel or Tally. Make it yours at ₹5,000.">
+
+  <link rel="icon" href="favicon.png">
 
   <!-- Modular CSS Architecture -->
   <link rel="stylesheet" href="css/main.css">
-  <link rel="stylesheet" href="css/components/macropad3d.css">
 
   <!-- Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- print, then all: a slow font server must not hold up the page -->
 
   <style>
     /* Custom font for header wordmark */
@@ -35,7 +36,7 @@
       filter: drop-shadow(0 25px 45px rgba(0, 0, 0, 0.80)) drop-shadow(0 0 35px rgba(255, 255, 255, 0.15));
       user-select: none;
       pointer-events: none;
-      transition: filter 0.4s ease;
+      will-change: transform, opacity; /* keeps the shadow from being redrawn while scrolling */
     }
 
     @keyframes logoFloat {
@@ -114,10 +115,13 @@
       <img src="macrion-logo-white.png" alt="Macrion Logo" class="header-logo-icon" width="38" height="38" />
     </a>
     <nav>
-      <a href="#design">Design</a>
-      <a href="#inside">Inside</a>
-      <a href="#specs">Specs</a>
-      <a href="#buy" class="nav-cta">Pre-order</a>
+      <a href="#for-you" class="nav-optional">Who it's for</a>
+      <a href="#design" class="nav-optional">Design</a>
+      <a href="#inside" class="nav-optional">Inside</a>
+      <a href="#specs" class="nav-optional">Specs</a>
+      <a href="#software">Download</a>
+      <a href="order.html#track">Track order</a>
+      <a href="order.html" class="nav-cta">Order</a>
     </nav>
   </header>
 
@@ -127,28 +131,46 @@
     <section class="hero">
       <img
         class="hero-logo"
-        src="macrion-logo.png"
+        src="macrion-logo.webp"
         alt="Macrion — graffiti chrome logo"
         width="780"
-        height="260"
+        height="325"
       />
       <p class="hero-tagline">WORKFLOW.REINVENTED();</p>
-      <a class="btn open-preorder-btn" href="#buy" style="margin-top: 40px; animation-delay: 0.55s;">Pre-order — $349</a>
+      <p class="hero-audience">Six keys and a dial for editors, designers, coders, gamers and everyone who lives in Excel or Tally.</p>
+      <a class="btn" href="order.html" style="margin-top: 40px; animation-delay: 0.55s;">Make it yours at <span data-price>₹5,000</span></a>
+    </section>
+
+    <!-- Component: Who it's for. Pick a kind of work, see an example set-up (js/components/roles.js) -->
+    <section class="roles" id="for-you">
+      <div class="panel rv">
+        <small>01 — WHO IT'S FOR</small>
+        <h2>Made for the work you do.</h2>
+        <p>Put the shortcuts you use all day on six keys and a dial. Pick your work to see an example set-up.</p>
+        <fieldset class="roles-picker">
+          <legend class="sr-only">Your work</legend>
+        </fieldset>
+      </div>
+      <div class="roles-pad rv" aria-live="polite">
+        <p class="roles-app"></p>
+        <ul class="roles-keys"></ul>
+        <p class="roles-dial"></p>
+      </div>
     </section>
 
     <!-- Component: Sound/Design Feature Panel -->
     <section id="design">
       <div class="panel rv">
-        <small>01 — EFFICIENCY</small>
+        <small>02 — EFFICIENCY</small>
         <h2>Reinvent your daily execution.</h2>
-        <p>Engineered to accelerate your creative and technical workflow. A custom high-speed controller drives six ultra-responsive mechanical keys, a smooth tactile rotary dial, and real-time macro routing — delivering uncompromising tactile efficiency.</p>
+        <p>Engineered to speed up editing, design, accounts, code and play. A custom high-speed controller drives six ultra-responsive mechanical keys, a smooth tactile rotary dial, and real-time macro routing — delivering uncompromising tactile efficiency.</p>
       </div>
     </section>
 
     <!-- Component: Clear Case Feature Panel -->
     <section>
       <div class="panel r rv">
-        <small>02 — CLEAR CASE</small>
+        <small>03 — CLEAR CASE</small>
         <h2>A clear case. Nothing hidden.</h2>
         <p>Crafted with a crystal-clear case that gives you an uninhibited peek at what you own. See every trace, socket, diode, and component working in harmony — bold, transparent, and never boring.</p>
       </div>
@@ -158,7 +180,7 @@
     <section class="circuit" id="inside">
       <div class="stick">
         <div class="cap">
-          <small>03 — MACROKEYPAD INTERNALS</small>
+          <small>04 — MACROKEYPAD INTERNALS</small>
           <h2>Engineered for pure efficiency.</h2>
         </div>
         <!-- 3D Technical CAD Wireframe Viewport -->
@@ -188,12 +210,22 @@
       </div>
     </section>
 
+    <!-- Component: Software. The buttons come from the files in frontend/downloads -->
+    <section id="software">
+      <div class="panel rv">
+        <small>05 — SOFTWARE</small>
+        <h2>Software for your Macrion.</h2>
+        <p>Install the Macrion software on your computer to use with your macrokeypad.</p>
+        <div id="software-links" class="software-links"><p>Download coming soon.</p></div>
+      </div>
+    </section>
+
     <!-- Component: Call to Action -->
     <section class="cta" id="buy">
       <small class="cta-tag rv">Limited Allocation</small>
       <h2 class="rv">Reinvent your workflow.</h2>
-      <p class="rv">Reserve your Macrion macrokeypad from the initial production batch. Engineered for unmatched efficiency, instantaneous macro execution, and tactile precision.</p>
-      <a class="btn rv open-preorder-btn" href="#buy">Pre-order — $349</a>
+      <p class="rv">Order your Macrion macrokeypad from the initial production batch. Engineered for unmatched efficiency, instantaneous macro execution, and tactile precision.</p>
+      <a class="btn rv" href="order.html">Make it yours at <span data-price>₹5,000</span></a>
     </section>
   </main>
 
@@ -214,69 +246,21 @@
         <div class="footer-links">
           <a href="#design">Engineering</a>
           <a href="#specs">Specifications</a>
-          <a href="#buy">Order</a>
+          <a href="#software">Download</a>
+          <a href="order.html">Order</a>
+          <a href="order.html#track">Track order</a>
+          <a href="mailto:tech.macrion@gmail.com">tech.macrion@gmail.com</a>
         </div>
       </div>
     </div>
   </footer>
 
-  <!-- Component: Interactive Pre-order Checkout Modal -->
-  <div id="preorder-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal-container">
-      <button class="modal-close-btn" aria-label="Close modal">&times;</button>
-      
-      <div class="modal-header">
-        <small>Allocation Reservation</small>
-        <h3 id="modal-title">Macrion Pre-order</h3>
-      </div>
-
-      <form id="preorder-form">
-        <div class="form-group">
-          <label for="order-name">Full Name</label>
-          <input type="text" id="order-name" class="form-control" placeholder="e.g. Arushi Sharma" required />
-        </div>
-        <div class="form-group">
-          <label for="order-email">Email Address</label>
-          <input type="email" id="order-email" class="form-control" placeholder="name@domain.com" required />
-        </div>
-        <div class="form-group">
-          <label for="order-address">Shipping Destination</label>
-          <input type="text" id="order-address" class="form-control" placeholder="e.g. New Delhi, India" />
-        </div>
-
-        <div class="order-summary">
-          <div class="summary-row">
-            <span>Macrion Macrokeypad</span>
-            <span>$349.00</span>
-          </div>
-          <div class="summary-row">
-            <span>Global Insured Courier</span>
-            <span style="color: var(--accent)">Complimentary</span>
-          </div>
-          <div class="summary-row total">
-            <span>Total</span>
-            <span class="price">$349.00</span>
-          </div>
-        </div>
-
-        <button type="submit" class="modal-submit-btn">Confirm Pre-order ($349)</button>
-      </form>
-
-      <div class="order-success-view">
-        <div class="order-success-icon">✓</div>
-        <h3>Allocation Confirmed</h3>
-        <p style="color: var(--dim); margin-top: 8px;">Your reservation code:</p>
-        <div class="order-success-ref">MCR-000000</div>
-        <p style="color: var(--dim); font-size: 0.9rem; line-height: 1.5; margin-top: 12px;">You are in the first production batch. Confirmation email incoming.</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- Three.js 3D Engine -->
+  <!-- Smooth scroll and Three.js 3D engine -->
+  <script src="js/vendor/lenis.min.js"></script>
   <script src="js/vendor/three.min.js"></script>
 
   <!-- Frontend Scripts -->
   <script type="module" src="js/main.js"></script>
-  <script src="js/components/macropad3d.js?v=1792128500"></script>
+  <script src="js/components/macropad3d.js"></script>
 </body>
 </html>

@@ -3,14 +3,14 @@
  * Renders domain-warped chrome ripples shader reacting to pointer move and scroll.
  */
 
-export function initWebGLBackground() {
+export function initWebGLBackground(still) {
   const canvas = document.getElementById('gl');
-  if (!canvas) return;
+  if (!canvas) return null;
 
-  const gl = canvas.getContext('webgl');
+  const gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false });
   if (!gl) {
     console.warn('[Macrion] WebGL not supported on this device.');
-    return;
+    return null;
   }
 
   const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}';
@@ -55,36 +55,44 @@ void main(){
   gl.enableVertexAttribArray(loc);
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
-  const U = n => gl.getUniformLocation(pr, n);
-  let mx = 0, my = 0, tx = 0, ty = 0, sc = 0;
+  // Look these up once: asking the driver every frame stalls the main thread
+  const [uR, uM, uT, uS] = ['r', 'm', 't', 's'].map(n => gl.getUniformLocation(pr, n));
+  let mx = 0, my = 0, tx = 0, ty = 0;
 
   window.addEventListener('pointermove', e => {
     tx = e.clientX / window.innerWidth - 0.5;
     ty = 0.5 - e.clientY / window.innerHeight;
-  });
+  }, { passive: true });
 
-  const still = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  // The image is soft, so a smaller buffer looks the same and costs far less.
+  // The canvas is 100lvh tall, so a phone's collapsing address bar doesn't resize it.
+  let viewH = 1;
+  let changed = true;
+  const resize = () => {
+    const scale = Math.min(0.8, 1280 / canvas.clientWidth);
+    viewH = canvas.clientHeight;
+    canvas.width = Math.round(canvas.clientWidth * scale);
+    canvas.height = Math.round(viewH * scale);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(uR, canvas.width, canvas.height);
+    changed = true;
+  };
+  resize();
+  new ResizeObserver(resize).observe(canvas);
 
-  function renderFrame(now) {
-    const d = Math.min(window.devicePixelRatio || 1, 1.5);
-    if (canvas.width !== window.innerWidth * d || canvas.height !== window.innerHeight * d) {
-      canvas.width = window.innerWidth * d;
-      canvas.height = window.innerHeight * d;
-      gl.viewport(0, 0, canvas.width, canvas.height);
+  let lastScroll = -1;
+  return function draw(now) {
+    const sc = window.scrollY / viewH;
+    if (still && !changed && sc === lastScroll) return;
+    changed = false;
+    lastScroll = sc;
+    if (!still) {
+      mx += (tx - mx) * 0.05;
+      my += (ty - my) * 0.05;
     }
-
-    mx += (tx - mx) * 0.05;
-    my += (ty - my) * 0.05;
-    sc += (window.scrollY / window.innerHeight - sc) * 0.08;
-
-    gl.uniform2f(U('r'), canvas.width, canvas.height);
-    gl.uniform2f(U('m'), mx, my);
-    gl.uniform1f(U('t'), still ? 0 : now / 1000);
-    gl.uniform1f(U('s'), sc);
-
+    gl.uniform2f(uM, mx, my);
+    gl.uniform1f(uT, still ? 0 : now / 1000);
+    gl.uniform1f(uS, sc);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    requestAnimationFrame(renderFrame);
-  }
-
-  requestAnimationFrame(renderFrame);
+  };
 }

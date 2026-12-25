@@ -23,7 +23,7 @@ export const ApiService = {
   },
 
   /**
-   * Submits a new pre-order to the backend.
+   * Submits a new order to the backend.
    */
   async submitPreorder(orderData) {
     try {
@@ -36,13 +36,40 @@ export const ApiService = {
       });
       const data = await response.json();
       if (!response.ok) {
-        throw new Error(data.errors ? data.errors.join(', ') : (data.error || 'Pre-order submission failed.'));
+        const error = new Error(data.error || 'Please check the highlighted fields.');
+        error.fields = data.field_errors || {};
+        throw error;
       }
       return data;
     } catch (err) {
-      console.error('[Macrion API] Pre-order submission error:', err);
+      console.error('[Macrion API] Order submission error:', err);
       throw err;
     }
+  },
+
+  /**
+   * Looks up the city and state for a PIN code.
+   * Returns null if there is no such PIN; throws if the lookup itself failed.
+   */
+  async lookupPincode(pincode, signal) {
+    const response = await fetch(`${API_BASE_URL}/pincode/${pincode}`, { signal });
+    if (response.status === 404) return null;
+    if (!response.ok) throw new Error(`HTTP error ${response.status}`);
+    return (await response.json()).data;
+  },
+
+  /**
+   * Finds an order by its reference plus the email or mobile used to place it.
+   */
+  async trackOrder(orderRef, contact) {
+    const response = await fetch(`${API_BASE_URL}/orders/track`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ order_ref: orderRef, contact })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Could not look up the order.');
+    return data.order;
   },
 
   /**
